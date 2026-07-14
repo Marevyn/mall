@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.SmsHomeRecommendSubject;
-import com.macro.mall.model.SmsHomeRecommendSubjectExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface SmsHomeRecommendSubjectMapper {
-    long countByExample(SmsHomeRecommendSubjectExample example);
-
-    int deleteByExample(SmsHomeRecommendSubjectExample example);
+public interface SmsHomeRecommendSubjectMapper extends BaseMapper<SmsHomeRecommendSubject> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface SmsHomeRecommendSubjectMapper {
 
     int insertSelective(SmsHomeRecommendSubject row);
 
-    List<SmsHomeRecommendSubject> selectByExample(SmsHomeRecommendSubjectExample example);
-
     SmsHomeRecommendSubject selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") SmsHomeRecommendSubject row, @Param("example") SmsHomeRecommendSubjectExample example);
-
-    int updateByExample(@Param("row") SmsHomeRecommendSubject row, @Param("example") SmsHomeRecommendSubjectExample example);
 
     int updateByPrimaryKeySelective(SmsHomeRecommendSubject row);
 

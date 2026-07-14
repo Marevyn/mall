@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.UmsResourceCategory;
-import com.macro.mall.model.UmsResourceCategoryExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface UmsResourceCategoryMapper {
-    long countByExample(UmsResourceCategoryExample example);
-
-    int deleteByExample(UmsResourceCategoryExample example);
+public interface UmsResourceCategoryMapper extends BaseMapper<UmsResourceCategory> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface UmsResourceCategoryMapper {
 
     int insertSelective(UmsResourceCategory row);
 
-    List<UmsResourceCategory> selectByExample(UmsResourceCategoryExample example);
-
     UmsResourceCategory selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") UmsResourceCategory row, @Param("example") UmsResourceCategoryExample example);
-
-    int updateByExample(@Param("row") UmsResourceCategory row, @Param("example") UmsResourceCategoryExample example);
 
     int updateByPrimaryKeySelective(UmsResourceCategory row);
 

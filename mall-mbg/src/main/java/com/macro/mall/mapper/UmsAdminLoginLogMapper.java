@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.UmsAdminLoginLog;
-import com.macro.mall.model.UmsAdminLoginLogExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface UmsAdminLoginLogMapper {
-    long countByExample(UmsAdminLoginLogExample example);
-
-    int deleteByExample(UmsAdminLoginLogExample example);
+public interface UmsAdminLoginLogMapper extends BaseMapper<UmsAdminLoginLog> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface UmsAdminLoginLogMapper {
 
     int insertSelective(UmsAdminLoginLog row);
 
-    List<UmsAdminLoginLog> selectByExample(UmsAdminLoginLogExample example);
-
     UmsAdminLoginLog selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") UmsAdminLoginLog row, @Param("example") UmsAdminLoginLogExample example);
-
-    int updateByExample(@Param("row") UmsAdminLoginLog row, @Param("example") UmsAdminLoginLogExample example);
 
     int updateByPrimaryKeySelective(UmsAdminLoginLog row);
 

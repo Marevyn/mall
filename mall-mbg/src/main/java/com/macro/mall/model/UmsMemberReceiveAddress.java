@@ -2,8 +2,13 @@ package com.macro.mall.model;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 
-public class UmsMemberReceiveAddress implements Serializable {
+@TableName("ums_member_receive_address")
+public class UmsMemberReceiveAddress implements Serializable {    @TableId(type = IdType.AUTO)
     private Long id;
 
     private Long memberId;

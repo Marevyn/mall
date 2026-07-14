@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.UmsMemberTask;
-import com.macro.mall.model.UmsMemberTaskExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface UmsMemberTaskMapper {
-    long countByExample(UmsMemberTaskExample example);
-
-    int deleteByExample(UmsMemberTaskExample example);
+public interface UmsMemberTaskMapper extends BaseMapper<UmsMemberTask> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface UmsMemberTaskMapper {
 
     int insertSelective(UmsMemberTask row);
 
-    List<UmsMemberTask> selectByExample(UmsMemberTaskExample example);
-
     UmsMemberTask selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") UmsMemberTask row, @Param("example") UmsMemberTaskExample example);
-
-    int updateByExample(@Param("row") UmsMemberTask row, @Param("example") UmsMemberTaskExample example);
 
     int updateByPrimaryKeySelective(UmsMemberTask row);
 

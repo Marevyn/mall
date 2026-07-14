@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.PmsProduct;
-import com.macro.mall.model.PmsProductExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface PmsProductMapper {
-    long countByExample(PmsProductExample example);
-
-    int deleteByExample(PmsProductExample example);
+public interface PmsProductMapper extends BaseMapper<PmsProduct> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,17 +13,7 @@ public interface PmsProductMapper {
 
     int insertSelective(PmsProduct row);
 
-    List<PmsProduct> selectByExampleWithBLOBs(PmsProductExample example);
-
-    List<PmsProduct> selectByExample(PmsProductExample example);
-
     PmsProduct selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") PmsProduct row, @Param("example") PmsProductExample example);
-
-    int updateByExampleWithBLOBs(@Param("row") PmsProduct row, @Param("example") PmsProductExample example);
-
-    int updateByExample(@Param("row") PmsProduct row, @Param("example") PmsProductExample example);
 
     int updateByPrimaryKeySelective(PmsProduct row);
 

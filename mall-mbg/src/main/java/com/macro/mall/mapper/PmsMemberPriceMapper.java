@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.PmsMemberPrice;
-import com.macro.mall.model.PmsMemberPriceExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface PmsMemberPriceMapper {
-    long countByExample(PmsMemberPriceExample example);
-
-    int deleteByExample(PmsMemberPriceExample example);
+public interface PmsMemberPriceMapper extends BaseMapper<PmsMemberPrice> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface PmsMemberPriceMapper {
 
     int insertSelective(PmsMemberPrice row);
 
-    List<PmsMemberPrice> selectByExample(PmsMemberPriceExample example);
-
     PmsMemberPrice selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") PmsMemberPrice row, @Param("example") PmsMemberPriceExample example);
-
-    int updateByExample(@Param("row") PmsMemberPrice row, @Param("example") PmsMemberPriceExample example);
 
     int updateByPrimaryKeySelective(PmsMemberPrice row);
 

@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.UmsMemberMemberTagRelation;
-import com.macro.mall.model.UmsMemberMemberTagRelationExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface UmsMemberMemberTagRelationMapper {
-    long countByExample(UmsMemberMemberTagRelationExample example);
-
-    int deleteByExample(UmsMemberMemberTagRelationExample example);
+public interface UmsMemberMemberTagRelationMapper extends BaseMapper<UmsMemberMemberTagRelation> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface UmsMemberMemberTagRelationMapper {
 
     int insertSelective(UmsMemberMemberTagRelation row);
 
-    List<UmsMemberMemberTagRelation> selectByExample(UmsMemberMemberTagRelationExample example);
-
     UmsMemberMemberTagRelation selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") UmsMemberMemberTagRelation row, @Param("example") UmsMemberMemberTagRelationExample example);
-
-    int updateByExample(@Param("row") UmsMemberMemberTagRelation row, @Param("example") UmsMemberMemberTagRelationExample example);
 
     int updateByPrimaryKeySelective(UmsMemberMemberTagRelation row);
 

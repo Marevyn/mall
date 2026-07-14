@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.UmsIntegrationConsumeSetting;
-import com.macro.mall.model.UmsIntegrationConsumeSettingExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface UmsIntegrationConsumeSettingMapper {
-    long countByExample(UmsIntegrationConsumeSettingExample example);
-
-    int deleteByExample(UmsIntegrationConsumeSettingExample example);
+public interface UmsIntegrationConsumeSettingMapper extends BaseMapper<UmsIntegrationConsumeSetting> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface UmsIntegrationConsumeSettingMapper {
 
     int insertSelective(UmsIntegrationConsumeSetting row);
 
-    List<UmsIntegrationConsumeSetting> selectByExample(UmsIntegrationConsumeSettingExample example);
-
     UmsIntegrationConsumeSetting selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") UmsIntegrationConsumeSetting row, @Param("example") UmsIntegrationConsumeSettingExample example);
-
-    int updateByExample(@Param("row") UmsIntegrationConsumeSetting row, @Param("example") UmsIntegrationConsumeSettingExample example);
 
     int updateByPrimaryKeySelective(UmsIntegrationConsumeSetting row);
 

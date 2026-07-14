@@ -4,8 +4,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 
-public class UmsMemberStatisticsInfo implements Serializable {
+@TableName("ums_member_statistics_info")
+public class UmsMemberStatisticsInfo implements Serializable {    @TableId(type = IdType.AUTO)
     private Long id;
 
     private Long memberId;

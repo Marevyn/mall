@@ -1,13 +1,13 @@
 package com.macro.mall.service.impl;
 
-import com.github.pagehelper.PageHelper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.macro.mall.dao.OmsOrderReturnApplyDao;
 import com.macro.mall.dto.OmsOrderReturnApplyResult;
 import com.macro.mall.dto.OmsReturnApplyQueryParam;
 import com.macro.mall.dto.OmsUpdateStatusParam;
 import com.macro.mall.mapper.OmsOrderReturnApplyMapper;
 import com.macro.mall.model.OmsOrderReturnApply;
-import com.macro.mall.model.OmsOrderReturnApplyExample;
 import com.macro.mall.service.OmsOrderReturnApplyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,15 +27,15 @@ public class OmsOrderReturnApplyServiceImpl implements OmsOrderReturnApplyServic
     private OmsOrderReturnApplyMapper returnApplyMapper;
     @Override
     public List<OmsOrderReturnApply> list(OmsReturnApplyQueryParam queryParam, Integer pageSize, Integer pageNum) {
-        PageHelper.startPage(pageNum,pageSize);
+        Page<OmsOrderReturnApply> page = new Page<>(pageNum, pageSize);
         return returnApplyDao.getList(queryParam);
     }
 
     @Override
     public int delete(List<Long> ids) {
-        OmsOrderReturnApplyExample example = new OmsOrderReturnApplyExample();
-        example.createCriteria().andIdIn(ids).andStatusEqualTo(3);
-        return returnApplyMapper.deleteByExample(example);
+        return returnApplyMapper.delete(Wrappers.lambdaQuery(OmsOrderReturnApply.class)
+            .in(OmsOrderReturnApply::getId, ids)
+            .eq(OmsOrderReturnApply::getStatus, 3));
     }
 
     @Override
@@ -68,7 +68,7 @@ public class OmsOrderReturnApplyServiceImpl implements OmsOrderReturnApplyServic
         }else{
             return 0;
         }
-        return returnApplyMapper.updateByPrimaryKeySelective(returnApply);
+        return returnApplyMapper.updateById(returnApply);
     }
 
     @Override

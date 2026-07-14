@@ -1,6 +1,5 @@
 package com.macro.mall.service.impl;
 
-import com.github.pagehelper.PageHelper;
 import com.macro.mall.dto.UmsMenuNode;
 import com.macro.mall.mapper.UmsMenuMapper;
 import com.macro.mall.model.*;
@@ -8,6 +7,9 @@ import com.macro.mall.service.UmsMenuService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.Date;
 import java.util.List;
@@ -29,16 +31,11 @@ public class UmsMenuServiceImpl implements UmsMenuService {
         return menuMapper.insert(umsMenu);
     }
 
-    /**
-     * 修改菜单层级
-     */
     private void updateLevel(UmsMenu umsMenu) {
         if (umsMenu.getParentId() == 0) {
-            //没有父菜单时为一级菜单
             umsMenu.setLevel(0);
         } else {
-            //有父菜单时选择根据父菜单level设置
-            UmsMenu parentMenu = menuMapper.selectByPrimaryKey(umsMenu.getParentId());
+            UmsMenu parentMenu = menuMapper.selectById(umsMenu.getParentId());
             if (parentMenu != null) {
                 umsMenu.setLevel(parentMenu.getLevel() + 1);
             } else {
@@ -51,31 +48,32 @@ public class UmsMenuServiceImpl implements UmsMenuService {
     public int update(Long id, UmsMenu umsMenu) {
         umsMenu.setId(id);
         updateLevel(umsMenu);
-        return menuMapper.updateByPrimaryKeySelective(umsMenu);
+        return menuMapper.updateById(umsMenu);
     }
 
     @Override
     public UmsMenu getItem(Long id) {
-        return menuMapper.selectByPrimaryKey(id);
+        return menuMapper.selectById(id);
     }
 
     @Override
     public int delete(Long id) {
-        return menuMapper.deleteByPrimaryKey(id);
+        return menuMapper.deleteById(id);
     }
 
     @Override
     public List<UmsMenu> list(Long parentId, Integer pageSize, Integer pageNum) {
-        PageHelper.startPage(pageNum, pageSize);
-        UmsMenuExample example = new UmsMenuExample();
-        example.setOrderByClause("sort desc");
-        example.createCriteria().andParentIdEqualTo(parentId);
-        return menuMapper.selectByExample(example);
+        Page<UmsMenu> page = new Page<>(pageNum, pageSize);
+        return menuMapper.selectPage(page,
+            Wrappers.lambdaQuery(UmsMenu.class)
+                .eq(UmsMenu::getParentId, parentId)
+                .orderByDesc(UmsMenu::getSort)
+        ).getRecords();
     }
 
     @Override
     public List<UmsMenuNode> treeList() {
-        List<UmsMenu> menuList = menuMapper.selectByExample(new UmsMenuExample());
+        List<UmsMenu> menuList = menuMapper.selectList(null);
         List<UmsMenuNode> result = menuList.stream()
                 .filter(menu -> menu.getParentId().equals(0L))
                 .map(menu -> covertMenuNode(menu, menuList))
@@ -88,12 +86,9 @@ public class UmsMenuServiceImpl implements UmsMenuService {
         UmsMenu umsMenu = new UmsMenu();
         umsMenu.setId(id);
         umsMenu.setHidden(hidden);
-        return menuMapper.updateByPrimaryKeySelective(umsMenu);
+        return menuMapper.updateById(umsMenu);
     }
 
-    /**
-     * 将UmsMenu转化为UmsMenuNode并设置children属性
-     */
     private UmsMenuNode covertMenuNode(UmsMenu menu, List<UmsMenu> menuList) {
         UmsMenuNode node = new UmsMenuNode();
         BeanUtils.copyProperties(menu, node);

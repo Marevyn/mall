@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.UmsIntegrationChangeHistory;
-import com.macro.mall.model.UmsIntegrationChangeHistoryExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface UmsIntegrationChangeHistoryMapper {
-    long countByExample(UmsIntegrationChangeHistoryExample example);
-
-    int deleteByExample(UmsIntegrationChangeHistoryExample example);
+public interface UmsIntegrationChangeHistoryMapper extends BaseMapper<UmsIntegrationChangeHistory> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface UmsIntegrationChangeHistoryMapper {
 
     int insertSelective(UmsIntegrationChangeHistory row);
 
-    List<UmsIntegrationChangeHistory> selectByExample(UmsIntegrationChangeHistoryExample example);
-
     UmsIntegrationChangeHistory selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") UmsIntegrationChangeHistory row, @Param("example") UmsIntegrationChangeHistoryExample example);
-
-    int updateByExample(@Param("row") UmsIntegrationChangeHistory row, @Param("example") UmsIntegrationChangeHistoryExample example);
 
     int updateByPrimaryKeySelective(UmsIntegrationChangeHistory row);
 

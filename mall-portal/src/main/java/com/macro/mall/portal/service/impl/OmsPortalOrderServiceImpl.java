@@ -2,7 +2,8 @@ package com.macro.mall.portal.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import com.github.pagehelper.PageHelper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.common.service.RedisService;
@@ -215,7 +216,7 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
         //生成订单号
         order.setOrderSn(generateOrderSn(order));
         //设置自动收货天数
-        List<OmsOrderSetting> orderSettings = orderSettingMapper.selectByExample(new OmsOrderSettingExample());
+        List<OmsOrderSetting> orderSettings = orderSettingMapper.selectList(null);
         if(CollUtil.isNotEmpty(orderSettings)){
             order.setAutoConfirmDay(orderSettings.get(0).getConfirmOvertime());
         }
@@ -296,9 +297,11 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
     @Override
     public void cancelOrder(Long orderId) {
         //查询未付款的取消订单
-        OmsOrderExample example = new OmsOrderExample();
-        example.createCriteria().andIdEqualTo(orderId).andStatusEqualTo(0).andDeleteStatusEqualTo(0);
-        List<OmsOrder> cancelOrderList = orderMapper.selectByExample(example);
+        List<OmsOrder> cancelOrderList = orderMapper.selectList(
+                Wrappers.lambdaQuery(OmsOrder.class)
+                        .eq(OmsOrder::getId, orderId)
+                        .eq(OmsOrder::getStatus, 0)
+                        .eq(OmsOrder::getDeleteStatus, 0));
         if (CollectionUtils.isEmpty(cancelOrderList)) {
             return;
         }
@@ -307,9 +310,9 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
             //修改订单状态为取消
             cancelOrder.setStatus(4);
             orderMapper.updateByPrimaryKeySelective(cancelOrder);
-            OmsOrderItemExample orderItemExample = new OmsOrderItemExample();
-            orderItemExample.createCriteria().andOrderIdEqualTo(orderId);
-            List<OmsOrderItem> orderItemList = orderItemMapper.selectByExample(orderItemExample);
+            List<OmsOrderItem> orderItemList = orderItemMapper.selectList(
+                    Wrappers.lambdaQuery(OmsOrderItem.class)
+                            .eq(OmsOrderItem::getOrderId, orderId));
             //解除订单商品库存锁定
             if (!CollectionUtils.isEmpty(orderItemList)) {
                 portalOrderDao.releaseSkuStockLock(orderItemList);
@@ -355,33 +358,29 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
             status = null;
         }
         UmsMember member = memberService.getCurrentMember();
-        PageHelper.startPage(pageNum,pageSize);
-        OmsOrderExample orderExample = new OmsOrderExample();
-        OmsOrderExample.Criteria criteria = orderExample.createCriteria();
-        criteria.andDeleteStatusEqualTo(0)
-                .andMemberIdEqualTo(member.getId());
-        if(status!=null){
-            criteria.andStatusEqualTo(status);
-        }
-        orderExample.setOrderByClause("create_time desc");
-        List<OmsOrder> orderList = orderMapper.selectByExample(orderExample);
-        CommonPage<OmsOrder> orderPage = CommonPage.restPage(orderList);
+        Page<OmsOrder> page = new Page<>(pageNum, pageSize);
+        page = orderMapper.selectPage(page,
+                Wrappers.lambdaQuery(OmsOrder.class)
+                        .eq(OmsOrder::getDeleteStatus, 0)
+                        .eq(OmsOrder::getMemberId, member.getId())
+                        .eq(status != null, OmsOrder::getStatus, status)
+                        .orderByDesc(OmsOrder::getCreateTime));
         //设置分页信息
         CommonPage<OmsOrderDetail> resultPage = new CommonPage<>();
-        resultPage.setPageNum(orderPage.getPageNum());
-        resultPage.setPageSize(orderPage.getPageSize());
-        resultPage.setTotal(orderPage.getTotal());
-        resultPage.setTotalPage(orderPage.getTotalPage());
-        if(CollUtil.isEmpty(orderList)){
+        resultPage.setPageNum((int) page.getCurrent());
+        resultPage.setPageSize((int) page.getSize());
+        resultPage.setTotal(page.getTotal());
+        resultPage.setTotalPage((int) page.getPages());
+        if(CollUtil.isEmpty(page.getRecords())){
             return resultPage;
         }
         //设置数据信息
-        List<Long> orderIds = orderList.stream().map(OmsOrder::getId).collect(Collectors.toList());
-        OmsOrderItemExample orderItemExample = new OmsOrderItemExample();
-        orderItemExample.createCriteria().andOrderIdIn(orderIds);
-        List<OmsOrderItem> orderItemList = orderItemMapper.selectByExample(orderItemExample);
+        List<Long> orderIds = page.getRecords().stream().map(OmsOrder::getId).collect(Collectors.toList());
+        List<OmsOrderItem> orderItemList = orderItemMapper.selectList(
+                Wrappers.lambdaQuery(OmsOrderItem.class)
+                        .in(OmsOrderItem::getOrderId, orderIds));
         List<OmsOrderDetail> orderDetailList = new ArrayList<>();
-        for (OmsOrder omsOrder : orderList) {
+        for (OmsOrder omsOrder : page.getRecords()) {
             OmsOrderDetail orderDetail = new OmsOrderDetail();
             BeanUtil.copyProperties(omsOrder,orderDetail);
             List<OmsOrderItem> relatedItemList = orderItemList.stream().filter(item -> item.getOrderId().equals(orderDetail.getId())).collect(Collectors.toList());
@@ -395,9 +394,9 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
     @Override
     public OmsOrderDetail detail(Long orderId) {
         OmsOrder omsOrder = orderMapper.selectByPrimaryKey(orderId);
-        OmsOrderItemExample example = new OmsOrderItemExample();
-        example.createCriteria().andOrderIdEqualTo(orderId);
-        List<OmsOrderItem> orderItemList = orderItemMapper.selectByExample(example);
+        List<OmsOrderItem> orderItemList = orderItemMapper.selectList(
+                Wrappers.lambdaQuery(OmsOrderItem.class)
+                        .eq(OmsOrderItem::getOrderId, orderId));
         OmsOrderDetail orderDetail = new OmsOrderDetail();
         BeanUtil.copyProperties(omsOrder,orderDetail);
         orderDetail.setOrderItemList(orderItemList);
@@ -421,12 +420,11 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
 
     @Override
     public void paySuccessByOrderSn(String orderSn, Integer payType) {
-        OmsOrderExample example =  new OmsOrderExample();
-        example.createCriteria()
-                .andOrderSnEqualTo(orderSn)
-                .andStatusEqualTo(0)
-                .andDeleteStatusEqualTo(0);
-        List<OmsOrder> orderList = orderMapper.selectByExample(example);
+        List<OmsOrder> orderList = orderMapper.selectList(
+                Wrappers.lambdaQuery(OmsOrder.class)
+                        .eq(OmsOrder::getOrderSn, orderSn)
+                        .eq(OmsOrder::getStatus, 0)
+                        .eq(OmsOrder::getDeleteStatus, 0));
         if(CollUtil.isNotEmpty(orderList)){
             OmsOrder order = orderList.get(0);
             paySuccess(order.getId(),payType);
@@ -496,10 +494,11 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
     private void updateCouponStatus(Long couponId, Long memberId, Integer useStatus) {
         if (couponId == null) return;
         //查询第一张优惠券
-        SmsCouponHistoryExample example = new SmsCouponHistoryExample();
-        example.createCriteria().andMemberIdEqualTo(memberId)
-                .andCouponIdEqualTo(couponId).andUseStatusEqualTo(useStatus == 0 ? 1 : 0);
-        List<SmsCouponHistory> couponHistoryList = couponHistoryMapper.selectByExample(example);
+        List<SmsCouponHistory> couponHistoryList = couponHistoryMapper.selectList(
+                Wrappers.lambdaQuery(SmsCouponHistory.class)
+                        .eq(SmsCouponHistory::getMemberId, memberId)
+                        .eq(SmsCouponHistory::getCouponId, couponId)
+                        .eq(SmsCouponHistory::getUseStatus, useStatus == 0 ? 1 : 0));
         if (!CollectionUtils.isEmpty(couponHistoryList)) {
             SmsCouponHistory couponHistory = couponHistoryList.get(0);
             couponHistory.setUseTime(new Date());

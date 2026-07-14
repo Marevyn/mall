@@ -1,9 +1,11 @@
 package com.macro.mall.service.impl;
 
-import com.github.pagehelper.PageHelper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.macro.mall.mapper.OmsOrderReturnReasonMapper;
 import com.macro.mall.model.OmsOrderReturnReason;
-import com.macro.mall.model.OmsOrderReturnReasonExample;
 import com.macro.mall.service.OmsOrderReturnReasonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,22 +30,21 @@ public class OmsOrderReturnReasonServiceImpl implements OmsOrderReturnReasonServ
     @Override
     public int update(Long id, OmsOrderReturnReason returnReason) {
         returnReason.setId(id);
-        return returnReasonMapper.updateByPrimaryKey(returnReason);
+        return returnReasonMapper.updateById(returnReason);
     }
 
     @Override
     public int delete(List<Long> ids) {
-        OmsOrderReturnReasonExample example = new OmsOrderReturnReasonExample();
-        example.createCriteria().andIdIn(ids);
-        return returnReasonMapper.deleteByExample(example);
+        return returnReasonMapper.delete(Wrappers.lambdaQuery(OmsOrderReturnReason.class)
+            .in(OmsOrderReturnReason::getId, ids));
     }
 
     @Override
     public List<OmsOrderReturnReason> list(Integer pageSize, Integer pageNum) {
-        PageHelper.startPage(pageNum,pageSize);
-        OmsOrderReturnReasonExample example = new OmsOrderReturnReasonExample();
-        example.setOrderByClause("sort desc");
-        return returnReasonMapper.selectByExample(example);
+        Page<OmsOrderReturnReason> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<OmsOrderReturnReason> wrapper = Wrappers.lambdaQuery(OmsOrderReturnReason.class)
+            .orderByDesc(OmsOrderReturnReason::getSort);
+        return returnReasonMapper.selectPage(page, wrapper).getRecords();
     }
 
     @Override
@@ -53,13 +54,13 @@ public class OmsOrderReturnReasonServiceImpl implements OmsOrderReturnReasonServ
         }
         OmsOrderReturnReason record = new OmsOrderReturnReason();
         record.setStatus(status);
-        OmsOrderReturnReasonExample example = new OmsOrderReturnReasonExample();
-        example.createCriteria().andIdIn(ids);
-        return returnReasonMapper.updateByExampleSelective(record,example);
+        return returnReasonMapper.update(record,
+            Wrappers.lambdaUpdate(OmsOrderReturnReason.class)
+                .in(OmsOrderReturnReason::getId, ids));
     }
 
     @Override
     public OmsOrderReturnReason getItem(Long id) {
-        return returnReasonMapper.selectByPrimaryKey(id);
+        return returnReasonMapper.selectById(id);
     }
 }

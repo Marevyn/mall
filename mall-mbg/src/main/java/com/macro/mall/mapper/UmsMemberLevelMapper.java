@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.UmsMemberLevel;
-import com.macro.mall.model.UmsMemberLevelExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface UmsMemberLevelMapper {
-    long countByExample(UmsMemberLevelExample example);
-
-    int deleteByExample(UmsMemberLevelExample example);
+public interface UmsMemberLevelMapper extends BaseMapper<UmsMemberLevel> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface UmsMemberLevelMapper {
 
     int insertSelective(UmsMemberLevel row);
 
-    List<UmsMemberLevel> selectByExample(UmsMemberLevelExample example);
-
     UmsMemberLevel selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") UmsMemberLevel row, @Param("example") UmsMemberLevelExample example);
-
-    int updateByExample(@Param("row") UmsMemberLevel row, @Param("example") UmsMemberLevelExample example);
 
     int updateByPrimaryKeySelective(UmsMemberLevel row);
 

@@ -1,13 +1,13 @@
 package com.macro.mall.portal.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.mapper.UmsMemberLevelMapper;
 import com.macro.mall.mapper.UmsMemberMapper;
 import com.macro.mall.model.UmsMember;
-import com.macro.mall.model.UmsMemberExample;
 import com.macro.mall.model.UmsMemberLevel;
-import com.macro.mall.model.UmsMemberLevelExample;
 import com.macro.mall.portal.domain.MemberDetails;
 import com.macro.mall.portal.service.UmsMemberCacheService;
 import com.macro.mall.portal.service.UmsMemberService;
@@ -58,9 +58,9 @@ public class UmsMemberServiceImpl implements UmsMemberService {
     public UmsMember getByUsername(String username) {
         UmsMember member = memberCacheService.getMember(username);
         if(member!=null) return member;
-        UmsMemberExample example = new UmsMemberExample();
-        example.createCriteria().andUsernameEqualTo(username);
-        List<UmsMember> memberList = memberMapper.selectByExample(example);
+        LambdaQueryWrapper<UmsMember> wrapper = Wrappers.lambdaQuery(UmsMember.class)
+                .eq(UmsMember::getUsername, username);
+        List<UmsMember> memberList = memberMapper.selectList(wrapper);
         if (!CollectionUtils.isEmpty(memberList)) {
             member = memberList.get(0);
             memberCacheService.setMember(member);
@@ -71,7 +71,7 @@ public class UmsMemberServiceImpl implements UmsMemberService {
 
     @Override
     public UmsMember getById(Long id) {
-        return memberMapper.selectByPrimaryKey(id);
+        return memberMapper.selectById(id);
     }
 
     @Override
@@ -81,10 +81,11 @@ public class UmsMemberServiceImpl implements UmsMemberService {
             Asserts.fail("验证码错误");
         }
         //查询是否已有该用户
-        UmsMemberExample example = new UmsMemberExample();
-        example.createCriteria().andUsernameEqualTo(username);
-        example.or(example.createCriteria().andPhoneEqualTo(telephone));
-        List<UmsMember> umsMembers = memberMapper.selectByExample(example);
+        LambdaQueryWrapper<UmsMember> wrapper = Wrappers.lambdaQuery(UmsMember.class)
+                .eq(UmsMember::getUsername, username)
+                .or()
+                .eq(UmsMember::getPhone, telephone);
+        List<UmsMember> umsMembers = memberMapper.selectList(wrapper);
         if (!CollectionUtils.isEmpty(umsMembers)) {
             Asserts.fail("该用户已经存在");
         }
@@ -96,9 +97,9 @@ public class UmsMemberServiceImpl implements UmsMemberService {
         umsMember.setCreateTime(new Date());
         umsMember.setStatus(1);
         //获取默认会员等级并设置
-        UmsMemberLevelExample levelExample = new UmsMemberLevelExample();
-        levelExample.createCriteria().andDefaultStatusEqualTo(1);
-        List<UmsMemberLevel> memberLevelList = memberLevelMapper.selectByExample(levelExample);
+        LambdaQueryWrapper<UmsMemberLevel> levelWrapper = Wrappers.lambdaQuery(UmsMemberLevel.class)
+                .eq(UmsMemberLevel::getDefaultStatus, 1);
+        List<UmsMemberLevel> memberLevelList = memberLevelMapper.selectList(levelWrapper);
         if (!CollectionUtils.isEmpty(memberLevelList)) {
             umsMember.setMemberLevelId(memberLevelList.get(0).getId());
         }
@@ -119,9 +120,9 @@ public class UmsMemberServiceImpl implements UmsMemberService {
 
     @Override
     public void updatePassword(String telephone, String password, String authCode) {
-        UmsMemberExample example = new UmsMemberExample();
-        example.createCriteria().andPhoneEqualTo(telephone);
-        List<UmsMember> memberList = memberMapper.selectByExample(example);
+        LambdaQueryWrapper<UmsMember> wrapper = Wrappers.lambdaQuery(UmsMember.class)
+                .eq(UmsMember::getPhone, telephone);
+        List<UmsMember> memberList = memberMapper.selectList(wrapper);
         if(CollectionUtils.isEmpty(memberList)){
             Asserts.fail("该账号不存在");
         }
@@ -131,7 +132,7 @@ public class UmsMemberServiceImpl implements UmsMemberService {
         }
         UmsMember umsMember = memberList.get(0);
         umsMember.setPassword(passwordEncoder.encode(password));
-        memberMapper.updateByPrimaryKeySelective(umsMember);
+        memberMapper.updateById(umsMember);
         memberCacheService.delMember(umsMember.getId());
     }
 
@@ -148,7 +149,7 @@ public class UmsMemberServiceImpl implements UmsMemberService {
         UmsMember record=new UmsMember();
         record.setId(id);
         record.setIntegration(integration);
-        memberMapper.updateByPrimaryKeySelective(record);
+        memberMapper.updateById(record);
         memberCacheService.delMember(id);
     }
 

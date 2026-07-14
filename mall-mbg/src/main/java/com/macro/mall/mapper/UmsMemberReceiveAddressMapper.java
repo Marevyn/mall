@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.UmsMemberReceiveAddress;
-import com.macro.mall.model.UmsMemberReceiveAddressExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface UmsMemberReceiveAddressMapper {
-    long countByExample(UmsMemberReceiveAddressExample example);
-
-    int deleteByExample(UmsMemberReceiveAddressExample example);
+public interface UmsMemberReceiveAddressMapper extends BaseMapper<UmsMemberReceiveAddress> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface UmsMemberReceiveAddressMapper {
 
     int insertSelective(UmsMemberReceiveAddress row);
 
-    List<UmsMemberReceiveAddress> selectByExample(UmsMemberReceiveAddressExample example);
-
     UmsMemberReceiveAddress selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") UmsMemberReceiveAddress row, @Param("example") UmsMemberReceiveAddressExample example);
-
-    int updateByExample(@Param("row") UmsMemberReceiveAddress row, @Param("example") UmsMemberReceiveAddressExample example);
 
     int updateByPrimaryKeySelective(UmsMemberReceiveAddress row);
 

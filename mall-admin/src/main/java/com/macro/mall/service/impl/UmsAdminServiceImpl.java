@@ -2,7 +2,9 @@ package com.macro.mall.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import com.github.pagehelper.PageHelper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.macro.mall.bo.AdminUserDetails;
 import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.common.util.RequestUtil;
@@ -63,9 +65,9 @@ public class UmsAdminServiceImpl implements UmsAdminService {
         UmsAdmin admin = getCacheService().getAdmin(username);
         if (admin != null) return admin;
         //缓存中没有从数据库中获取
-        UmsAdminExample example = new UmsAdminExample();
-        example.createCriteria().andUsernameEqualTo(username);
-        List<UmsAdmin> adminList = adminMapper.selectByExample(example);
+        List<UmsAdmin> adminList = adminMapper.selectList(
+            Wrappers.lambdaQuery(UmsAdmin.class)
+                .eq(UmsAdmin::getUsername, username));
         if (adminList != null && adminList.size() > 0) {
             admin = adminList.get(0);
             //将数据库中的数据存入缓存中
@@ -82,9 +84,9 @@ public class UmsAdminServiceImpl implements UmsAdminService {
         umsAdmin.setCreateTime(new Date());
         umsAdmin.setStatus(1);
         //查询是否有相同用户名的用户
-        UmsAdminExample example = new UmsAdminExample();
-        example.createCriteria().andUsernameEqualTo(umsAdmin.getUsername());
-        List<UmsAdmin> umsAdminList = adminMapper.selectByExample(example);
+        List<UmsAdmin> umsAdminList = adminMapper.selectList(
+            Wrappers.lambdaQuery(UmsAdmin.class)
+                .eq(UmsAdmin::getUsername, umsAdmin.getUsername()));
         if (umsAdminList.size() > 0) {
             return null;
         }
@@ -140,9 +142,9 @@ public class UmsAdminServiceImpl implements UmsAdminService {
     private void updateLoginTimeByUsername(String username) {
         UmsAdmin record = new UmsAdmin();
         record.setLoginTime(new Date());
-        UmsAdminExample example = new UmsAdminExample();
-        example.createCriteria().andUsernameEqualTo(username);
-        adminMapper.updateByExampleSelective(record, example);
+        adminMapper.update(record,
+            Wrappers.lambdaUpdate(UmsAdmin.class)
+                .eq(UmsAdmin::getUsername, username));
     }
 
     @Override
@@ -152,25 +154,24 @@ public class UmsAdminServiceImpl implements UmsAdminService {
 
     @Override
     public UmsAdmin getItem(Long id) {
-        return adminMapper.selectByPrimaryKey(id);
+        return adminMapper.selectById(id);
     }
 
     @Override
     public List<UmsAdmin> list(String keyword, Integer pageSize, Integer pageNum) {
-        PageHelper.startPage(pageNum, pageSize);
-        UmsAdminExample example = new UmsAdminExample();
-        UmsAdminExample.Criteria criteria = example.createCriteria();
+        Page<UmsAdmin> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<UmsAdmin> wrapper = Wrappers.lambdaQuery(UmsAdmin.class);
         if (!StrUtil.isEmpty(keyword)) {
-            criteria.andUsernameLike("%" + keyword + "%");
-            example.or(example.createCriteria().andNickNameLike("%" + keyword + "%"));
+            wrapper.like(UmsAdmin::getUsername, keyword)
+                .or().like(UmsAdmin::getNickName, keyword);
         }
-        return adminMapper.selectByExample(example);
+        return adminMapper.selectPage(page, wrapper).getRecords();
     }
 
     @Override
     public int update(Long id, UmsAdmin admin) {
         admin.setId(id);
-        UmsAdmin rawAdmin = adminMapper.selectByPrimaryKey(id);
+        UmsAdmin rawAdmin = adminMapper.selectById(id);
         if(rawAdmin.getPassword().equals(admin.getPassword())){
             //与原加密密码相同的不需要修改
             admin.setPassword(null);
@@ -182,14 +183,14 @@ public class UmsAdminServiceImpl implements UmsAdminService {
                 admin.setPassword(passwordEncoder.encode(admin.getPassword()));
             }
         }
-        int count = adminMapper.updateByPrimaryKeySelective(admin);
+        int count = adminMapper.updateById(admin);
         getCacheService().delAdmin(id);
         return count;
     }
 
     @Override
     public int delete(Long id) {
-        int count = adminMapper.deleteByPrimaryKey(id);
+        int count = adminMapper.deleteById(id);
         getCacheService().delAdmin(id);
         getCacheService().delResourceList(id);
         return count;
@@ -199,9 +200,9 @@ public class UmsAdminServiceImpl implements UmsAdminService {
     public int updateRole(Long adminId, List<Long> roleIds) {
         int count = roleIds == null ? 0 : roleIds.size();
         //先删除原来的关系
-        UmsAdminRoleRelationExample adminRoleRelationExample = new UmsAdminRoleRelationExample();
-        adminRoleRelationExample.createCriteria().andAdminIdEqualTo(adminId);
-        adminRoleRelationMapper.deleteByExample(adminRoleRelationExample);
+        adminRoleRelationMapper.delete(
+            Wrappers.lambdaQuery(UmsAdminRoleRelation.class)
+                .eq(UmsAdminRoleRelation::getAdminId, adminId));
         //建立新关系
         if (!CollectionUtils.isEmpty(roleIds)) {
             List<UmsAdminRoleRelation> list = new ArrayList<>();
@@ -245,9 +246,9 @@ public class UmsAdminServiceImpl implements UmsAdminService {
                 ||StrUtil.isEmpty(param.getNewPassword())){
             return -1;
         }
-        UmsAdminExample example = new UmsAdminExample();
-        example.createCriteria().andUsernameEqualTo(param.getUsername());
-        List<UmsAdmin> adminList = adminMapper.selectByExample(example);
+        List<UmsAdmin> adminList = adminMapper.selectList(
+            Wrappers.lambdaQuery(UmsAdmin.class)
+                .eq(UmsAdmin::getUsername, param.getUsername()));
         if(CollUtil.isEmpty(adminList)){
             return -2;
         }
@@ -256,7 +257,7 @@ public class UmsAdminServiceImpl implements UmsAdminService {
             return -3;
         }
         umsAdmin.setPassword(passwordEncoder.encode(param.getNewPassword()));
-        adminMapper.updateByPrimaryKey(umsAdmin);
+        adminMapper.updateById(umsAdmin);
         getCacheService().delAdmin(umsAdmin.getId());
         return 1;
     }

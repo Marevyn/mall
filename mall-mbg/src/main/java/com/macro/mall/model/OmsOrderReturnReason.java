@@ -3,8 +3,13 @@ package com.macro.mall.model;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Date;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 
-public class OmsOrderReturnReason implements Serializable {
+@TableName("oms_order_return_reason")
+public class OmsOrderReturnReason implements Serializable {    @TableId(type = IdType.AUTO)
     private Long id;
 
     @Schema(title = "退货类型")

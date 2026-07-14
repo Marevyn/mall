@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.PmsAlbum;
-import com.macro.mall.model.PmsAlbumExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface PmsAlbumMapper {
-    long countByExample(PmsAlbumExample example);
-
-    int deleteByExample(PmsAlbumExample example);
+public interface PmsAlbumMapper extends BaseMapper<PmsAlbum> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface PmsAlbumMapper {
 
     int insertSelective(PmsAlbum row);
 
-    List<PmsAlbum> selectByExample(PmsAlbumExample example);
-
     PmsAlbum selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") PmsAlbum row, @Param("example") PmsAlbumExample example);
-
-    int updateByExample(@Param("row") PmsAlbum row, @Param("example") PmsAlbumExample example);
 
     int updateByPrimaryKeySelective(PmsAlbum row);
 

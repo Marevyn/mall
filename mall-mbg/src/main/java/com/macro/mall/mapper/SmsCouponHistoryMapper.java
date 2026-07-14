@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.SmsCouponHistory;
-import com.macro.mall.model.SmsCouponHistoryExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface SmsCouponHistoryMapper {
-    long countByExample(SmsCouponHistoryExample example);
-
-    int deleteByExample(SmsCouponHistoryExample example);
+public interface SmsCouponHistoryMapper extends BaseMapper<SmsCouponHistory> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface SmsCouponHistoryMapper {
 
     int insertSelective(SmsCouponHistory row);
 
-    List<SmsCouponHistory> selectByExample(SmsCouponHistoryExample example);
-
     SmsCouponHistory selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") SmsCouponHistory row, @Param("example") SmsCouponHistoryExample example);
-
-    int updateByExample(@Param("row") SmsCouponHistory row, @Param("example") SmsCouponHistoryExample example);
 
     int updateByPrimaryKeySelective(SmsCouponHistory row);
 

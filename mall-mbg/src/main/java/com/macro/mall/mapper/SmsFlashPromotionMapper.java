@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.SmsFlashPromotion;
-import com.macro.mall.model.SmsFlashPromotionExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface SmsFlashPromotionMapper {
-    long countByExample(SmsFlashPromotionExample example);
-
-    int deleteByExample(SmsFlashPromotionExample example);
+public interface SmsFlashPromotionMapper extends BaseMapper<SmsFlashPromotion> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface SmsFlashPromotionMapper {
 
     int insertSelective(SmsFlashPromotion row);
 
-    List<SmsFlashPromotion> selectByExample(SmsFlashPromotionExample example);
-
     SmsFlashPromotion selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") SmsFlashPromotion row, @Param("example") SmsFlashPromotionExample example);
-
-    int updateByExample(@Param("row") SmsFlashPromotion row, @Param("example") SmsFlashPromotionExample example);
 
     int updateByPrimaryKeySelective(SmsFlashPromotion row);
 

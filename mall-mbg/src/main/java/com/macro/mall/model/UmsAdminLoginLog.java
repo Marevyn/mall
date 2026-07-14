@@ -3,8 +3,13 @@ package com.macro.mall.model;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Date;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 
-public class UmsAdminLoginLog implements Serializable {
+@TableName("ums_admin_login_log")
+public class UmsAdminLoginLog implements Serializable {    @TableId(type = IdType.AUTO)
     private Long id;
 
     private Long adminId;

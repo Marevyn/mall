@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.SmsHomeAdvertise;
-import com.macro.mall.model.SmsHomeAdvertiseExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface SmsHomeAdvertiseMapper {
-    long countByExample(SmsHomeAdvertiseExample example);
-
-    int deleteByExample(SmsHomeAdvertiseExample example);
+public interface SmsHomeAdvertiseMapper extends BaseMapper<SmsHomeAdvertise> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface SmsHomeAdvertiseMapper {
 
     int insertSelective(SmsHomeAdvertise row);
 
-    List<SmsHomeAdvertise> selectByExample(SmsHomeAdvertiseExample example);
-
     SmsHomeAdvertise selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") SmsHomeAdvertise row, @Param("example") SmsHomeAdvertiseExample example);
-
-    int updateByExample(@Param("row") SmsHomeAdvertise row, @Param("example") SmsHomeAdvertiseExample example);
 
     int updateByPrimaryKeySelective(SmsHomeAdvertise row);
 

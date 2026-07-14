@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.PmsCommentReplay;
-import com.macro.mall.model.PmsCommentReplayExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface PmsCommentReplayMapper {
-    long countByExample(PmsCommentReplayExample example);
-
-    int deleteByExample(PmsCommentReplayExample example);
+public interface PmsCommentReplayMapper extends BaseMapper<PmsCommentReplay> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface PmsCommentReplayMapper {
 
     int insertSelective(PmsCommentReplay row);
 
-    List<PmsCommentReplay> selectByExample(PmsCommentReplayExample example);
-
     PmsCommentReplay selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") PmsCommentReplay row, @Param("example") PmsCommentReplayExample example);
-
-    int updateByExample(@Param("row") PmsCommentReplay row, @Param("example") PmsCommentReplayExample example);
 
     int updateByPrimaryKeySelective(PmsCommentReplay row);
 

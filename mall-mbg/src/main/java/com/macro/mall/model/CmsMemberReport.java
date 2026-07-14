@@ -3,8 +3,13 @@ package com.macro.mall.model;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Date;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 
-public class CmsMemberReport implements Serializable {
+@TableName("cms_member_report")
+public class CmsMemberReport implements Serializable {    @TableId(type = IdType.AUTO)
     private Long id;
 
     @Schema(title = "举报类型：0->商品评价；1->话题内容；2->用户评论")

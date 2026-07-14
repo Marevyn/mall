@@ -1,7 +1,6 @@
 package com.macro.mall.service.impl;
 
 import cn.hutool.core.util.StrUtil;
-import com.github.pagehelper.PageHelper;
 import com.macro.mall.dao.UmsRoleDao;
 import com.macro.mall.mapper.UmsRoleMapper;
 import com.macro.mall.mapper.UmsRoleMenuRelationMapper;
@@ -11,6 +10,9 @@ import com.macro.mall.service.UmsAdminCacheService;
 import com.macro.mall.service.UmsRoleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.Date;
 import java.util.List;
@@ -42,31 +44,30 @@ public class UmsRoleServiceImpl implements UmsRoleService {
     @Override
     public int update(Long id, UmsRole role) {
         role.setId(id);
-        return roleMapper.updateByPrimaryKeySelective(role);
+        return roleMapper.updateById(role);
     }
 
     @Override
     public int delete(List<Long> ids) {
-        UmsRoleExample example = new UmsRoleExample();
-        example.createCriteria().andIdIn(ids);
-        int count = roleMapper.deleteByExample(example);
+        int count = roleMapper.delete(
+            Wrappers.lambdaQuery(UmsRole.class)
+                .in(UmsRole::getId, ids));
         adminCacheService.delResourceListByRoleIds(ids);
         return count;
     }
 
     @Override
     public List<UmsRole> list() {
-        return roleMapper.selectByExample(new UmsRoleExample());
+        return roleMapper.selectList(null);
     }
 
     @Override
     public List<UmsRole> list(String keyword, Integer pageSize, Integer pageNum) {
-        PageHelper.startPage(pageNum, pageSize);
-        UmsRoleExample example = new UmsRoleExample();
-        if (!StrUtil.isEmpty(keyword)) {
-            example.createCriteria().andNameLike("%" + keyword + "%");
-        }
-        return roleMapper.selectByExample(example);
+        Page<UmsRole> page = new Page<>(pageNum, pageSize);
+        return roleMapper.selectPage(page,
+            Wrappers.lambdaQuery(UmsRole.class)
+                .like(StrUtil.isNotEmpty(keyword), UmsRole::getName, keyword)
+        ).getRecords();
     }
 
     @Override
@@ -87,9 +88,9 @@ public class UmsRoleServiceImpl implements UmsRoleService {
     @Override
     public int allocMenu(Long roleId, List<Long> menuIds) {
         //先删除原有关系
-        UmsRoleMenuRelationExample example=new UmsRoleMenuRelationExample();
-        example.createCriteria().andRoleIdEqualTo(roleId);
-        roleMenuRelationMapper.deleteByExample(example);
+        roleMenuRelationMapper.delete(
+            Wrappers.lambdaQuery(UmsRoleMenuRelation.class)
+                .eq(UmsRoleMenuRelation::getRoleId, roleId));
         //批量插入新关系
         for (Long menuId : menuIds) {
             UmsRoleMenuRelation relation = new UmsRoleMenuRelation();
@@ -103,9 +104,9 @@ public class UmsRoleServiceImpl implements UmsRoleService {
     @Override
     public int allocResource(Long roleId, List<Long> resourceIds) {
         //先删除原有关系
-        UmsRoleResourceRelationExample example=new UmsRoleResourceRelationExample();
-        example.createCriteria().andRoleIdEqualTo(roleId);
-        roleResourceRelationMapper.deleteByExample(example);
+        roleResourceRelationMapper.delete(
+            Wrappers.lambdaQuery(UmsRoleResourceRelation.class)
+                .eq(UmsRoleResourceRelation::getRoleId, roleId));
         //批量插入新关系
         for (Long resourceId : resourceIds) {
             UmsRoleResourceRelation relation = new UmsRoleResourceRelation();

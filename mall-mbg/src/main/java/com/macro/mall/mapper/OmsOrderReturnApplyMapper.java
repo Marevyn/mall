@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.OmsOrderReturnApply;
-import com.macro.mall.model.OmsOrderReturnApplyExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface OmsOrderReturnApplyMapper {
-    long countByExample(OmsOrderReturnApplyExample example);
-
-    int deleteByExample(OmsOrderReturnApplyExample example);
+public interface OmsOrderReturnApplyMapper extends BaseMapper<OmsOrderReturnApply> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface OmsOrderReturnApplyMapper {
 
     int insertSelective(OmsOrderReturnApply row);
 
-    List<OmsOrderReturnApply> selectByExample(OmsOrderReturnApplyExample example);
-
     OmsOrderReturnApply selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") OmsOrderReturnApply row, @Param("example") OmsOrderReturnApplyExample example);
-
-    int updateByExample(@Param("row") OmsOrderReturnApply row, @Param("example") OmsOrderReturnApplyExample example);
 
     int updateByPrimaryKeySelective(OmsOrderReturnApply row);
 

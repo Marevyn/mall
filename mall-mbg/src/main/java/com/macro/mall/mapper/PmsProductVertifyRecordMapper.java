@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.PmsProductVertifyRecord;
-import com.macro.mall.model.PmsProductVertifyRecordExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface PmsProductVertifyRecordMapper {
-    long countByExample(PmsProductVertifyRecordExample example);
-
-    int deleteByExample(PmsProductVertifyRecordExample example);
+public interface PmsProductVertifyRecordMapper extends BaseMapper<PmsProductVertifyRecord> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface PmsProductVertifyRecordMapper {
 
     int insertSelective(PmsProductVertifyRecord row);
 
-    List<PmsProductVertifyRecord> selectByExample(PmsProductVertifyRecordExample example);
-
     PmsProductVertifyRecord selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") PmsProductVertifyRecord row, @Param("example") PmsProductVertifyRecordExample example);
-
-    int updateByExample(@Param("row") PmsProductVertifyRecord row, @Param("example") PmsProductVertifyRecordExample example);
 
     int updateByPrimaryKeySelective(PmsProductVertifyRecord row);
 

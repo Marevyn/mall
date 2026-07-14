@@ -2,7 +2,9 @@ package com.macro.mall.portal.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import com.github.pagehelper.PageHelper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.macro.mall.mapper.*;
 import com.macro.mall.model.*;
 import com.macro.mall.portal.dao.PortalProductDao;
@@ -43,37 +45,35 @@ public class PmsPortalProductServiceImpl implements PmsPortalProductService {
 
     @Override
     public List<PmsProduct> search(String keyword, Long brandId, Long productCategoryId, Integer pageNum, Integer pageSize, Integer sort) {
-        PageHelper.startPage(pageNum, pageSize);
-        PmsProductExample example = new PmsProductExample();
-        PmsProductExample.Criteria criteria = example.createCriteria();
-        criteria.andDeleteStatusEqualTo(0);
-        criteria.andPublishStatusEqualTo(1);
+        Page<PmsProduct> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<PmsProduct> wrapper = Wrappers.lambdaQuery(PmsProduct.class);
+        wrapper.eq(PmsProduct::getDeleteStatus, 0);
+        wrapper.eq(PmsProduct::getPublishStatus, 1);
         if (StrUtil.isNotEmpty(keyword)) {
-            criteria.andNameLike("%" + keyword + "%");
+            wrapper.like(PmsProduct::getName, keyword);
         }
         if (brandId != null) {
-            criteria.andBrandIdEqualTo(brandId);
+            wrapper.eq(PmsProduct::getBrandId, brandId);
         }
         if (productCategoryId != null) {
-            criteria.andProductCategoryIdEqualTo(productCategoryId);
+            wrapper.eq(PmsProduct::getProductCategoryId, productCategoryId);
         }
         //1->按新品；2->按销量；3->价格从低到高；4->价格从高到低
         if (sort == 1) {
-            example.setOrderByClause("id desc");
+            wrapper.orderByDesc(PmsProduct::getId);
         } else if (sort == 2) {
-            example.setOrderByClause("sale desc");
+            wrapper.orderByDesc(PmsProduct::getSale);
         } else if (sort == 3) {
-            example.setOrderByClause("price asc");
+            wrapper.orderByAsc(PmsProduct::getPrice);
         } else if (sort == 4) {
-            example.setOrderByClause("price desc");
+            wrapper.orderByDesc(PmsProduct::getPrice);
         }
-        return productMapper.selectByExample(example);
+        return productMapper.selectPage(page, wrapper).getRecords();
     }
 
     @Override
     public List<PmsProductCategoryNode> categoryTreeList() {
-        PmsProductCategoryExample example = new PmsProductCategoryExample();
-        List<PmsProductCategory> allList = productCategoryMapper.selectByExample(example);
+        List<PmsProductCategory> allList = productCategoryMapper.selectList(Wrappers.lambdaQuery(PmsProductCategory.class));
         List<PmsProductCategoryNode> result = allList.stream()
                 .filter(item -> item.getParentId().equals(0L))
                 .map(item -> covert(item, allList))
@@ -85,42 +85,42 @@ public class PmsPortalProductServiceImpl implements PmsPortalProductService {
     public PmsPortalProductDetail detail(Long id) {
         PmsPortalProductDetail result = new PmsPortalProductDetail();
         //获取商品信息
-        PmsProduct product = productMapper.selectByPrimaryKey(id);
+        PmsProduct product = productMapper.selectById(id);
         result.setProduct(product);
         //获取品牌信息
-        PmsBrand brand = brandMapper.selectByPrimaryKey(product.getBrandId());
+        PmsBrand brand = brandMapper.selectById(product.getBrandId());
         result.setBrand(brand);
         //获取商品属性信息
-        PmsProductAttributeExample attributeExample = new PmsProductAttributeExample();
-        attributeExample.createCriteria().andProductAttributeCategoryIdEqualTo(product.getProductAttributeCategoryId());
-        List<PmsProductAttribute> productAttributeList = productAttributeMapper.selectByExample(attributeExample);
+        LambdaQueryWrapper<PmsProductAttribute> attributeWrapper = Wrappers.lambdaQuery(PmsProductAttribute.class);
+        attributeWrapper.eq(PmsProductAttribute::getProductAttributeCategoryId, product.getProductAttributeCategoryId());
+        List<PmsProductAttribute> productAttributeList = productAttributeMapper.selectList(attributeWrapper);
         result.setProductAttributeList(productAttributeList);
         //获取商品属性值信息
         if(CollUtil.isNotEmpty(productAttributeList)){
             List<Long> attributeIds = productAttributeList.stream().map(PmsProductAttribute::getId).collect(Collectors.toList());
-            PmsProductAttributeValueExample attributeValueExample = new PmsProductAttributeValueExample();
-            attributeValueExample.createCriteria().andProductIdEqualTo(product.getId())
-                    .andProductAttributeIdIn(attributeIds);
-            List<PmsProductAttributeValue> productAttributeValueList = productAttributeValueMapper.selectByExample(attributeValueExample);
+            LambdaQueryWrapper<PmsProductAttributeValue> attributeValueWrapper = Wrappers.lambdaQuery(PmsProductAttributeValue.class);
+            attributeValueWrapper.eq(PmsProductAttributeValue::getProductId, product.getId())
+                    .in(PmsProductAttributeValue::getProductAttributeId, attributeIds);
+            List<PmsProductAttributeValue> productAttributeValueList = productAttributeValueMapper.selectList(attributeValueWrapper);
             result.setProductAttributeValueList(productAttributeValueList);
         }
         //获取商品SKU库存信息
-        PmsSkuStockExample skuExample = new PmsSkuStockExample();
-        skuExample.createCriteria().andProductIdEqualTo(product.getId());
-        List<PmsSkuStock> skuStockList = skuStockMapper.selectByExample(skuExample);
+        LambdaQueryWrapper<PmsSkuStock> skuWrapper = Wrappers.lambdaQuery(PmsSkuStock.class);
+        skuWrapper.eq(PmsSkuStock::getProductId, product.getId());
+        List<PmsSkuStock> skuStockList = skuStockMapper.selectList(skuWrapper);
         result.setSkuStockList(skuStockList);
         //商品阶梯价格设置
         if(product.getPromotionType()==3){
-            PmsProductLadderExample ladderExample = new PmsProductLadderExample();
-            ladderExample.createCriteria().andProductIdEqualTo(product.getId());
-            List<PmsProductLadder> productLadderList = productLadderMapper.selectByExample(ladderExample);
+            LambdaQueryWrapper<PmsProductLadder> ladderWrapper = Wrappers.lambdaQuery(PmsProductLadder.class);
+            ladderWrapper.eq(PmsProductLadder::getProductId, product.getId());
+            List<PmsProductLadder> productLadderList = productLadderMapper.selectList(ladderWrapper);
             result.setProductLadderList(productLadderList);
         }
         //商品满减价格设置
         if(product.getPromotionType()==4){
-            PmsProductFullReductionExample fullReductionExample = new PmsProductFullReductionExample();
-            fullReductionExample.createCriteria().andProductIdEqualTo(product.getId());
-            List<PmsProductFullReduction> productFullReductionList = productFullReductionMapper.selectByExample(fullReductionExample);
+            LambdaQueryWrapper<PmsProductFullReduction> fullReductionWrapper = Wrappers.lambdaQuery(PmsProductFullReduction.class);
+            fullReductionWrapper.eq(PmsProductFullReduction::getProductId, product.getId());
+            List<PmsProductFullReduction> productFullReductionList = productFullReductionMapper.selectList(fullReductionWrapper);
             result.setProductFullReductionList(productFullReductionList);
         }
         //商品可用优惠券

@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.UmsAdminRoleRelation;
-import com.macro.mall.model.UmsAdminRoleRelationExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface UmsAdminRoleRelationMapper {
-    long countByExample(UmsAdminRoleRelationExample example);
-
-    int deleteByExample(UmsAdminRoleRelationExample example);
+public interface UmsAdminRoleRelationMapper extends BaseMapper<UmsAdminRoleRelation> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface UmsAdminRoleRelationMapper {
 
     int insertSelective(UmsAdminRoleRelation row);
 
-    List<UmsAdminRoleRelation> selectByExample(UmsAdminRoleRelationExample example);
-
     UmsAdminRoleRelation selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") UmsAdminRoleRelation row, @Param("example") UmsAdminRoleRelationExample example);
-
-    int updateByExample(@Param("row") UmsAdminRoleRelation row, @Param("example") UmsAdminRoleRelationExample example);
 
     int updateByPrimaryKeySelective(UmsAdminRoleRelation row);
 

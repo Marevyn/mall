@@ -1,14 +1,11 @@
 package com.macro.mall.mapper;
 
 import com.macro.mall.model.OmsCartItem;
-import com.macro.mall.model.OmsCartItemExample;
 import java.util.List;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface OmsCartItemMapper {
-    long countByExample(OmsCartItemExample example);
-
-    int deleteByExample(OmsCartItemExample example);
+public interface OmsCartItemMapper extends BaseMapper<OmsCartItem> {
 
     int deleteByPrimaryKey(Long id);
 
@@ -16,13 +13,7 @@ public interface OmsCartItemMapper {
 
     int insertSelective(OmsCartItem row);
 
-    List<OmsCartItem> selectByExample(OmsCartItemExample example);
-
     OmsCartItem selectByPrimaryKey(Long id);
-
-    int updateByExampleSelective(@Param("row") OmsCartItem row, @Param("example") OmsCartItemExample example);
-
-    int updateByExample(@Param("row") OmsCartItem row, @Param("example") OmsCartItemExample example);
 
     int updateByPrimaryKeySelective(OmsCartItem row);
 
