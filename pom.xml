@@ -39,11 +39,6 @@
         <mybatis-plus.version>3.5.14</mybatis-plus.version>
         <mysql-connector.version>9.3.0</mysql-connector.version>
         <spring-data-commons.version>3.5.11</spring-data-commons.version>
-        <aliyun-oss.version>3.18.5</aliyun-oss.version>
-        <alipay-sdk.version>4.40.630.ALL</alipay-sdk.version>
-        <logstash-logback.version>8.0</logstash-logback.version>
-        <minio.version>8.6.0</minio.version>
-        <okhttp3.version>5.1.0</okhttp3.version>
         <mall-common.version>1.0-SNAPSHOT</mall-common.version>
         <mall-mbg.version>1.0-SNAPSHOT</mall-mbg.version>
         <mall-security.version>1.0-SNAPSHOT</mall-security.version>
@@ -138,41 +133,11 @@
                 <version>${spring-data-commons.version}</version>
             </dependency>
 
-            <!-- 阿里云OSS -->
-            <dependency>
-                <groupId>com.aliyun.oss</groupId>
-                <artifactId>aliyun-sdk-oss</artifactId>
-                <version>${aliyun-oss.version}</version>
-            </dependency>
-            <!--集成logstash-->
-            <dependency>
-                <groupId>net.logstash.logback</groupId>
-                <artifactId>logstash-logback-encoder</artifactId>
-                <version>${logstash-logback.version}</version>
-            </dependency>
-            <!--MinIO JAVA SDK-->
-            <dependency>
-                <groupId>io.minio</groupId>
-                <artifactId>minio</artifactId>
-                <version>${minio.version}</version>
-            </dependency>
             <!--Apache Commons Lang3-->
             <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
                 <version>${commons-lang3.version}</version>
-            </dependency>
-            <!--Bouncy Castle加密库-->
-            <dependency>
-                <groupId>org.bouncycastle</groupId>
-                <artifactId>bcprov-jdk18on</artifactId>
-                <version>${bouncycastle.version}</version>
-            </dependency>
-            <!--OkHttp JVM-->
-            <dependency>
-                <groupId>com.squareup.okhttp3</groupId>
-                <artifactId>okhttp-jvm</artifactId>
-                <version>${okhttp3.version}</version>
             </dependency>
 
         </dependencies>

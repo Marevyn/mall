@@ -28,6 +28,4 @@ public class PmsPortalProductDetail{
     private List<PmsProductLadder> productLadderList;
     @Schema(title = "商品满减价格设置")
     private List<PmsProductFullReduction> productFullReductionList;
-    @Schema(title = "商品可用优惠券")
-    private List<SmsCoupon> couponList;
 }

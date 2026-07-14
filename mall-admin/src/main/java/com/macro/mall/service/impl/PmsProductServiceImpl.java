@@ -55,14 +55,6 @@ public class PmsProductServiceImpl implements PmsProductService {
     @Autowired
     private PmsProductAttributeValueMapper productAttributeValueMapper;
     @Autowired
-    private CmsSubjectProductRelationDao subjectProductRelationDao;
-    @Autowired
-    private CmsSubjectProductRelationMapper subjectProductRelationMapper;
-    @Autowired
-    private CmsPrefrenceAreaProductRelationDao prefrenceAreaProductRelationDao;
-    @Autowired
-    private CmsPrefrenceAreaProductRelationMapper prefrenceAreaProductRelationMapper;
-    @Autowired
     private PmsProductDao productDao;
     @Autowired
     private PmsProductVertifyRecordDao productVertifyRecordDao;
@@ -88,10 +80,6 @@ public class PmsProductServiceImpl implements PmsProductService {
         relateAndInsertList(skuStockDao, productParam.getSkuStockList(), productId);
         //添加商品参数,添加自定义商品规格
         relateAndInsertList(productAttributeValueDao, productParam.getProductAttributeValueList(), productId);
-        //关联专题
-        relateAndInsertList(subjectProductRelationDao, productParam.getSubjectProductRelationList(), productId);
-        //关联优选
-        relateAndInsertList(prefrenceAreaProductRelationDao, productParam.getPrefrenceAreaProductRelationList(), productId);
         count = 1;
         return count;
     }
@@ -148,16 +136,6 @@ public class PmsProductServiceImpl implements PmsProductService {
             Wrappers.lambdaQuery(PmsProductAttributeValue.class)
                 .eq(PmsProductAttributeValue::getProductId, id));
         relateAndInsertList(productAttributeValueDao, productParam.getProductAttributeValueList(), id);
-        //关联专题
-        subjectProductRelationMapper.delete(
-            Wrappers.lambdaQuery(CmsSubjectProductRelation.class)
-                .eq(CmsSubjectProductRelation::getProductId, id));
-        relateAndInsertList(subjectProductRelationDao, productParam.getSubjectProductRelationList(), id);
-        //关联优选
-        prefrenceAreaProductRelationMapper.delete(
-            Wrappers.lambdaQuery(CmsPrefrenceAreaProductRelation.class)
-                .eq(CmsPrefrenceAreaProductRelation::getProductId, id));
-        relateAndInsertList(prefrenceAreaProductRelationDao, productParam.getPrefrenceAreaProductRelationList(), id);
         count = 1;
         return count;
     }

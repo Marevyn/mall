@@ -123,8 +123,6 @@ public class PmsPortalProductServiceImpl implements PmsPortalProductService {
             List<PmsProductFullReduction> productFullReductionList = productFullReductionMapper.selectList(fullReductionWrapper);
             result.setProductFullReductionList(productFullReductionList);
         }
-        //商品可用优惠券
-        result.setCouponList(portalProductDao.getAvailableCouponList(product.getId(),product.getProductCategoryId()));
         return result;
     }
 
