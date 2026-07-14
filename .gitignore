@@ -9,3 +9,10 @@ target/
 .settings/
 .classpath
 .project
+
+# Docker #
+document/docker/data/
+
+# Logs #
+logs/
+*.log
