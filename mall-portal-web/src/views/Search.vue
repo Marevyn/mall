@@ -3,16 +3,26 @@
     <!-- Search Bar -->
     <el-card shadow="never" class="search-bar-card">
       <el-row :gutter="12" align="middle">
-        <el-col :span="8">
+        <el-col :span="6">
           <el-input
             v-model="keyword"
-            placeholder="Search products..."
+            placeholder="搜索商品..."
             clearable
             @keyup.enter="handleSearch"
           />
         </el-col>
         <el-col :span="4">
-          <el-select v-model="brandId" placeholder="Brand" clearable style="width:100%">
+          <el-select v-model="categoryId" placeholder="商品分类" clearable style="width:100%" @change="handleSearch">
+            <el-option
+              v-for="c in categoryList"
+              :key="c.id"
+              :label="c.name"
+              :value="c.id"
+            />
+          </el-select>
+        </el-col>
+        <el-col :span="4">
+          <el-select v-model="brandId" placeholder="品牌" clearable style="width:100%" @change="handleSearch">
             <el-option
               v-for="b in brandList"
               :key="b.id"
@@ -22,15 +32,15 @@
           </el-select>
         </el-col>
         <el-col :span="4">
-          <el-select v-model="sortField" placeholder="Sort by" style="width:100%">
-            <el-option label="Default" value="" />
-            <el-option label="Price: Low to High" value="price_asc" />
-            <el-option label="Price: High to Low" value="price_desc" />
-            <el-option label="Sales" value="sale" />
+          <el-select v-model="sortField" placeholder="排序方式" style="width:100%">
+            <el-option label="默认" value="" />
+            <el-option label="价格从低到高" value="price_asc" />
+            <el-option label="价格从高到低" value="price_desc" />
+            <el-option label="按销量" value="sale" />
           </el-select>
         </el-col>
         <el-col :span="2">
-          <el-button type="primary" @click="handleSearch">Search</el-button>
+          <el-button type="primary" @click="handleSearch">搜索</el-button>
         </el-col>
       </el-row>
     </el-card>
@@ -50,7 +60,7 @@
         >
           <el-image :src="item.pic" fit="contain" class="product-img">
             <template #error>
-              <div class="img-placeholder">No Image</div>
+              <div class="img-placeholder">暂无图片</div>
             </template>
           </el-image>
           <div class="product-info">
@@ -59,7 +69,7 @@
           </div>
         </el-card>
       </div>
-      <el-empty v-if="productList.length === 0" description="No products found" />
+      <el-empty v-if="productList.length === 0" description="暂无商品" />
       <div class="pagination-wrap" v-if="total > 0">
         <el-pagination
           v-model:current-page="pageNum"
@@ -76,16 +86,18 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { searchProducts } from '@/api/product'
-import { getBrandList } from '@/api/brand'
+import { searchProducts, getCategoryTree } from '@/api/product'
+import { getRecommendBrandList } from '@/api/brand'
 
 const route = useRoute()
 
 const keyword = ref('')
+const categoryId = ref(undefined)
 const brandId = ref(undefined)
 const sortField = ref('')
 const loading = ref(false)
 const productList = ref([])
+const categoryList = ref([])
 const brandList = ref([])
 const total = ref(0)
 const pageNum = ref(1)
@@ -96,25 +108,24 @@ async function fetchProducts() {
   try {
     const params = {
       keyword: keyword.value || undefined,
+      productCategoryId: categoryId.value || undefined,
       brandId: brandId.value,
       pageNum: pageNum.value,
       pageSize: pageSize.value,
     }
+    // Backend sort: 0->按相关度 1->按新品 2->按销量 3->价格从低到高 4->价格从高到低
     if (sortField.value === 'price_asc') {
-      params.sort = 'price'
-      params.order = 'asc'
+      params.sort = 3
     } else if (sortField.value === 'price_desc') {
-      params.sort = 'price'
-      params.order = 'desc'
+      params.sort = 4
     } else if (sortField.value === 'sale') {
-      params.sort = 'sale'
-      params.order = 'desc'
+      params.sort = 2
     }
     const res = await searchProducts(params)
     productList.value = res.data?.list || []
     total.value = res.data?.total || 0
   } catch (e) {
-    console.error('Search failed', e)
+    console.error('搜索失败', e)
   } finally {
     loading.value = false
   }
@@ -122,10 +133,31 @@ async function fetchProducts() {
 
 async function fetchBrands() {
   try {
-    const res = await getBrandList({ pageNum: 1, pageSize: 100 })
-    brandList.value = res.data?.list || []
+    const res = await getRecommendBrandList()
+    brandList.value = res.data || []
   } catch (e) {
-    console.error('Failed to load brands', e)
+    console.error('加载品牌失败', e)
+  }
+}
+
+function flattenCategories(categories, level = 0) {
+  const flat = []
+  if (!categories) return flat
+  for (const c of categories) {
+    flat.push({ ...c, level })
+    if (c.children && c.children.length > 0) {
+      flat.push(...flattenCategories(c.children, level + 1))
+    }
+  }
+  return flat
+}
+
+async function fetchCategories() {
+  try {
+    const res = await getCategoryTree()
+    categoryList.value = flattenCategories(res.data || [])
+  } catch (e) {
+    console.error('加载分类失败', e)
   }
 }
 
@@ -137,7 +169,9 @@ function handleSearch() {
 onMounted(() => {
   if (route.query.keyword) keyword.value = route.query.keyword
   if (route.query.brandId) brandId.value = Number(route.query.brandId)
+  if (route.query.categoryId) categoryId.value = Number(route.query.categoryId)
   fetchBrands()
+  fetchCategories()
   fetchProducts()
 })
 </script>

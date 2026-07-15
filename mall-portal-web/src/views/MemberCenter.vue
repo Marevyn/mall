@@ -7,14 +7,14 @@
       <!-- Profile Card -->
       <el-card shadow="never">
         <template #header>
-          <span class="card-title">My Profile</span>
+          <span class="card-title">个人中心</span>
         </template>
         <el-descriptions :column="1" border>
-          <el-descriptions-item label="Username">{{ memberInfo.username || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="Nickname">{{ memberInfo.nickname || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="Phone">{{ memberInfo.phone || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="Email">{{ memberInfo.email || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="Member Since">
+          <el-descriptions-item label="用户名">{{ memberInfo.username || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="昵称">{{ memberInfo.nickname || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="手机号">{{ memberInfo.phone || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="邮箱">{{ memberInfo.email || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="注册时间">
             {{ memberInfo.createTime ? new Date(memberInfo.createTime).toLocaleDateString() : '-' }}
           </el-descriptions-item>
         </el-descriptions>
@@ -23,31 +23,31 @@
       <!-- Quick Links -->
       <el-card shadow="never" class="quick-links-card">
         <template #header>
-          <span class="card-title">Quick Links</span>
+          <span class="card-title">快捷入口</span>
         </template>
         <el-row :gutter="16">
           <el-col :span="8">
             <el-card shadow="hover" class="link-card" @click="$router.push('/orders')">
               <div class="link-icon">
-                <el-tag type="primary" size="large" style="font-size:24px;padding:12px;">Orders</el-tag>
+                <el-tag type="primary" size="large" style="font-size:24px;padding:12px;">我的订单</el-tag>
               </div>
-              <p>My Orders</p>
+              <p>我的订单</p>
             </el-card>
           </el-col>
           <el-col :span="8">
             <el-card shadow="hover" class="link-card" @click="$router.push('/address')">
               <div class="link-icon">
-                <el-tag type="success" size="large" style="font-size:24px;padding:12px;">Address</el-tag>
+                <el-tag type="success" size="large" style="font-size:24px;padding:12px;">收货地址</el-tag>
               </div>
-              <p>Addresses</p>
+              <p>收货地址</p>
             </el-card>
           </el-col>
           <el-col :span="8">
             <el-card shadow="hover" class="link-card" @click="$router.push('/cart')">
               <div class="link-icon">
-                <el-tag type="warning" size="large" style="font-size:24px;padding:12px;">Cart</el-tag>
+                <el-tag type="warning" size="large" style="font-size:24px;padding:12px;">购物车</el-tag>
               </div>
-              <p>Shopping Cart</p>
+              <p>购物车</p>
             </el-card>
           </el-col>
         </el-row>
@@ -55,7 +55,7 @@
 
       <!-- Logout -->
       <div style="text-align:center;margin-top:24px;">
-        <el-button type="danger" @click="handleLogout">Logout</el-button>
+        <el-button type="danger" @click="handleLogout">退出登录</el-button>
       </div>
     </template>
   </div>
@@ -88,9 +88,9 @@ async function fetchMemberInfo() {
 
 async function handleLogout() {
   try {
-    await ElMessageBox.confirm('Are you sure you want to logout?', 'Confirm', { type: 'warning' })
+    await ElMessageBox.confirm('确定要退出登录吗？', '确认', { type: 'warning' })
     userStore.logout()
-    ElMessage.success('Logged out')
+    ElMessage.success('已退出登录')
     router.push('/home')
   } catch (e) {
     // cancelled
@@ -99,7 +99,7 @@ async function handleLogout() {
 
 onMounted(() => {
   if (!userStore.isLoggedIn) {
-    ElMessage.warning('Please login first')
+    ElMessage.warning('请先登录')
     router.push('/login')
     return
   }

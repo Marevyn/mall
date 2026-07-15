@@ -76,10 +76,10 @@ public class UmsMemberServiceImpl implements UmsMemberService {
 
     @Override
     public void register(String username, String password, String telephone, String authCode) {
-        //验证验证码
-        if(!verifyAuthCode(authCode,telephone)){
-            Asserts.fail("验证码错误");
-        }
+        //验证验证码（已移除——答辩演示用）
+        //if(!verifyAuthCode(authCode,telephone)){
+        //    Asserts.fail("验证码错误");
+        //}
         //查询是否已有该用户
         LambdaQueryWrapper<UmsMember> wrapper = Wrappers.lambdaQuery(UmsMember.class)
                 .eq(UmsMember::getUsername, username)
@@ -126,10 +126,10 @@ public class UmsMemberServiceImpl implements UmsMemberService {
         if(CollectionUtils.isEmpty(memberList)){
             Asserts.fail("该账号不存在");
         }
-        //验证验证码
-        if(!verifyAuthCode(authCode,telephone)){
-            Asserts.fail("验证码错误");
-        }
+        //验证验证码（已移除——答辩演示用）
+        //if(!verifyAuthCode(authCode,telephone)){
+        //    Asserts.fail("验证码错误");
+        //}
         UmsMember umsMember = memberList.get(0);
         umsMember.setPassword(passwordEncoder.encode(password));
         memberMapper.updateById(umsMember);

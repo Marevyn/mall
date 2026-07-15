@@ -1,7 +1,7 @@
 import request from './request'
 
 export function getAttributeList(params) {
-  return request.get('/productAttribute/list', { params })
+  return request.get(`/productAttribute/list/${params.cid}`, { params })
 }
 
 export function getAttribute(id) {
@@ -18,4 +18,8 @@ export function updateAttribute(id, data) {
 
 export function deleteAttribute(id) {
   return request.post(`/productAttribute/delete/${id}`)
+}
+
+export function getAttrCategoryWithAttrs() {
+  return request.get('/productAttribute/category/list/withAttr')
 }

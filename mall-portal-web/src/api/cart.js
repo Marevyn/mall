@@ -17,15 +17,16 @@ export function addToCart(data) {
 
 export function updateCartQuantity(id, quantity) {
   return request({
-    url: '/cart/update/quantity/' + id,
-    method: 'post',
-    params: { quantity },
+    url: '/cart/update/quantity',
+    method: 'get',
+    params: { id, quantity },
   })
 }
 
 export function deleteCartItem(id) {
   return request({
-    url: '/cart/delete/' + id,
+    url: '/cart/delete',
     method: 'post',
+    params: { ids: [id] },
   })
 }

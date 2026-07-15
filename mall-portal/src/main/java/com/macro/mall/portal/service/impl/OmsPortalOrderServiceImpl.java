@@ -53,7 +53,9 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
         List<OmsCartItem> cartItemList = cartItemService.list(currentMember.getId());
         BigDecimal totalAmount = BigDecimal.ZERO;
         for (OmsCartItem item : cartItemList) {
-            totalAmount = totalAmount.add(item.getPrice().multiply(new BigDecimal(item.getQuantity())));
+            BigDecimal price = item.getPrice() != null ? item.getPrice() : BigDecimal.ZERO;
+            int qty = item.getQuantity() != null ? item.getQuantity() : 1;
+            totalAmount = totalAmount.add(price.multiply(new BigDecimal(qty)));
         }
         ConfirmOrderResult.CalcAmount calcAmount = new ConfirmOrderResult.CalcAmount();
         calcAmount.setTotalAmount(totalAmount);
@@ -69,21 +71,64 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
         List<OmsCartItem> cartItemList = cartItemService.list(currentMember.getId());
         if (cartItemList.isEmpty()) { throw new RuntimeException("购物车为空"); }
 
+        // 生成订单编号
+        String orderSn = "ORD" + System.currentTimeMillis() + String.format("%04d", (int)(Math.random() * 10000));
+
         OmsOrder order = new OmsOrder();
+        order.setOrderSn(orderSn);
         order.setMemberId(currentMember.getId());
         order.setMemberUsername(currentMember.getUsername());
-        order.setStatus(0);
+        order.setStatus(0); // 待付款
         order.setSourceType(0);
         order.setOrderType(0);
         order.setConfirmStatus(0);
         order.setDeleteStatus(0);
         order.setCreateTime(new Date());
+        order.setPayType(orderParam.getPayType() != null ? orderParam.getPayType() : 0);
 
+        // 计算总金额
         BigDecimal totalAmount = BigDecimal.ZERO;
         for (OmsCartItem item : cartItemList) {
-            totalAmount = totalAmount.add(item.getPrice().multiply(new BigDecimal(item.getQuantity())));
-            // Create order items
+            BigDecimal price = item.getPrice() != null ? item.getPrice() : BigDecimal.ZERO;
+            int qty = item.getQuantity() != null ? item.getQuantity() : 1;
+            totalAmount = totalAmount.add(price.multiply(new BigDecimal(qty)));
+        }
+        order.setTotalAmount(totalAmount);
+        order.setPayAmount(totalAmount);
+        order.setFreightAmount(BigDecimal.ZERO);
+
+        // 默认字段值
+        order.setReceiverName(currentMember.getNickname() != null ? currentMember.getNickname() : currentMember.getUsername());
+        order.setReceiverPhone(currentMember.getPhone() != null ? currentMember.getPhone() : "");
+        order.setReceiverProvince("");
+        order.setReceiverCity("");
+        order.setReceiverRegion("");
+        order.setReceiverDetailAddress("");
+        order.setReceiverPostCode("");
+        order.setNote("");
+        order.setBillType(0);
+        order.setBillHeader("");
+        order.setBillContent("");
+        order.setBillReceiverPhone("");
+        order.setBillReceiverEmail("");
+        order.setDeliveryCompany("");
+        order.setDeliverySn("");
+        order.setAutoConfirmDay(7);
+        order.setIntegration(0);
+        order.setGrowth(0);
+        order.setPromotionInfo("");
+        order.setPromotionAmount(BigDecimal.ZERO);
+        order.setCouponAmount(BigDecimal.ZERO);
+        order.setIntegrationAmount(BigDecimal.ZERO);
+        order.setDiscountAmount(BigDecimal.ZERO);
+
+        orderMapper.insert(order);
+
+        // 创建订单项
+        for (OmsCartItem item : cartItemList) {
             OmsOrderItem orderItem = new OmsOrderItem();
+            orderItem.setOrderId(order.getId());
+            orderItem.setOrderSn(orderSn);
             orderItem.setProductId(item.getProductId());
             orderItem.setProductName(item.getProductName());
             orderItem.setProductPic(item.getProductPic());
@@ -91,18 +136,17 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
             orderItem.setProductQuantity(item.getQuantity());
             orderItemMapper.insert(orderItem);
         }
-        order.setTotalAmount(totalAmount);
-        order.setPayAmount(totalAmount);
-        order.setFreightAmount(BigDecimal.ZERO);
-        orderMapper.insert(order);
 
-        // Clear cart
+        // 清空购物车
         for (OmsCartItem item : cartItemList) {
             cartItemService.delete(currentMember.getId(), Collections.singletonList(item.getId()));
         }
 
         Map<String, Object> result = new HashMap<>();
         result.put("order", order);
+        result.put("orderSn", orderSn);
+        result.put("orderId", order.getId());
+        result.put("totalAmount", totalAmount);
         return result;
     }
 

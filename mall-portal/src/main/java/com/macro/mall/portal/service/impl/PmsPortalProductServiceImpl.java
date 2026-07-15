@@ -56,7 +56,12 @@ public class PmsPortalProductServiceImpl implements PmsPortalProductService {
             wrapper.eq(PmsProduct::getBrandId, brandId);
         }
         if (productCategoryId != null) {
-            wrapper.eq(PmsProduct::getProductCategoryId, productCategoryId);
+            // 查询该分类及其所有子分类的ID
+            List<PmsProductCategory> allCategories = productCategoryMapper.selectList(Wrappers.lambdaQuery(PmsProductCategory.class));
+            List<Long> categoryIds = new java.util.ArrayList<>();
+            categoryIds.add(productCategoryId);
+            collectChildIds(allCategories, productCategoryId, categoryIds);
+            wrapper.in(PmsProduct::getProductCategoryId, categoryIds);
         }
         //1->按新品；2->按销量；3->价格从低到高；4->价格从高到低
         if (sort == 1) {
@@ -138,5 +143,18 @@ public class PmsPortalProductServiceImpl implements PmsPortalProductService {
                 .map(subItem -> covert(subItem, allList)).collect(Collectors.toList());
         node.setChildren(children);
         return node;
+    }
+
+    /**
+     * 递归收集父分类下所有子分类的ID
+     */
+    private void collectChildIds(List<PmsProductCategory> allList, Long parentId, List<Long> ids) {
+        List<PmsProductCategory> children = allList.stream()
+                .filter(item -> item.getParentId().equals(parentId))
+                .collect(Collectors.toList());
+        for (PmsProductCategory child : children) {
+            ids.add(child.getId());
+            collectChildIds(allList, child.getId(), ids);
+        }
     }
 }

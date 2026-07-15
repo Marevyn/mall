@@ -2,7 +2,7 @@ import request from './request'
 
 export function createOrder(data) {
   return request({
-    url: '/order/create',
+    url: '/order/generateOrder',
     method: 'post',
     data,
   })
@@ -25,7 +25,16 @@ export function getOrderDetail(id) {
 
 export function cancelOrder(id) {
   return request({
-    url: '/order/cancel/' + id,
+    url: '/order/cancelOrder',
     method: 'post',
+    params: { orderId: id },
+  })
+}
+
+export function payOrder(orderId, payType) {
+  return request({
+    url: '/order/paySuccess',
+    method: 'post',
+    params: { orderId, payType: payType || 0 },
   })
 }

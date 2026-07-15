@@ -17,7 +17,7 @@ export function searchProducts(params) {
 
 export function getCategoryTree() {
   return request({
-    url: '/product/category/tree',
+    url: '/product/categoryTreeList',
     method: 'get',
   })
 }

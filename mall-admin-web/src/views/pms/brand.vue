@@ -2,44 +2,44 @@
   <div class="brand-page">
     <el-card class="search-card">
       <el-form :model="searchForm" inline>
-        <el-form-item label="Brand Name">
-          <el-input v-model="searchForm.keyword" placeholder="Search brand name" clearable />
+        <el-form-item label="品牌名称">
+          <el-input v-model="searchForm.keyword" placeholder="搜索品牌名称" clearable />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch">Search</el-button>
-          <el-button @click="resetSearch">Reset</el-button>
+          <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
     <el-card class="table-card">
       <div class="table-header">
-        <span class="table-title">Brand Management</span>
-        <el-button type="primary" @click="openDialog(null)">+ Add Brand</el-button>
+        <span class="table-title">品牌管理</span>
+        <el-button type="primary" @click="openDialog(null)">+ 添加品牌</el-button>
       </div>
       <el-table :data="list" border stripe v-loading="loading">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="Brand Name" />
-        <el-table-column prop="firstLetter" label="Letter" width="80" />
-        <el-table-column prop="sort" label="Sort" width="80" />
-        <el-table-column prop="factoryStatus" label="Factory" width="100">
+        <el-table-column prop="name" label="品牌名称" />
+        <el-table-column prop="firstLetter" label="首字母" width="80" />
+        <el-table-column prop="sort" label="排序" width="80" />
+        <el-table-column prop="factoryStatus" label="制造商" width="100">
           <template #default="{ row }">
             <el-tag :type="row.factoryStatus === 1 ? 'success' : 'info'">
-              {{ row.factoryStatus === 1 ? 'Yes' : 'No' }}
+              {{ row.factoryStatus === 1 ? '是' : '否' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="showStatus" label="Show" width="80">
+        <el-table-column prop="showStatus" label="显示" width="80">
           <template #default="{ row }">
             <el-tag :type="row.showStatus === 1 ? 'success' : 'danger'">
-              {{ row.showStatus === 1 ? 'Show' : 'Hide' }}
+              {{ row.showStatus === 1 ? '显示' : '隐藏' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="Actions" width="200" fixed="right">
+        <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" type="primary" link @click="openDialog(row)">Edit</el-button>
-            <el-button size="small" type="danger" link @click="handleDelete(row.id)">Delete</el-button>
+            <el-button size="small" type="primary" link @click="openDialog(row)">编辑</el-button>
+            <el-button size="small" type="danger" link @click="handleDelete(row.id)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -58,25 +58,25 @@
 
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="Brand Name" prop="name">
+        <el-form-item label="品牌名称" prop="name">
           <el-input v-model="form.name" />
         </el-form-item>
-        <el-form-item label="First Letter" prop="firstLetter">
+        <el-form-item label="首字母" prop="firstLetter">
           <el-input v-model="form.firstLetter" maxlength="1" style="width: 80px" />
         </el-form-item>
-        <el-form-item label="Sort" prop="sort">
+        <el-form-item label="排序" prop="sort">
           <el-input-number v-model="form.sort" :min="0" />
         </el-form-item>
-        <el-form-item label="Factory" prop="factoryStatus">
+        <el-form-item label="制造商" prop="factoryStatus">
           <el-switch v-model="form.factoryStatus" :active-value="1" :inactive-value="0" />
         </el-form-item>
-        <el-form-item label="Show" prop="showStatus">
+        <el-form-item label="显示" prop="showStatus">
           <el-switch v-model="form.showStatus" :active-value="1" :inactive-value="0" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">Cancel</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">Confirm</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -111,10 +111,10 @@ const form = reactive({
 })
 
 const rules = {
-  name: [{ required: true, message: 'Please enter brand name', trigger: 'blur' }]
+  name: [{ required: true, message: '请输入品牌名称', trigger: 'blur' }]
 }
 
-const dialogTitle = computed(() => isEdit.value ? 'Edit Brand' : 'Add Brand')
+const dialogTitle = computed(() => isEdit.value ? '编辑品牌' : '添加品牌')
 
 async function getList() {
   loading.value = true
@@ -166,10 +166,10 @@ async function handleSubmit() {
   try {
     if (isEdit.value) {
       await updateBrand(editId.value, form)
-      ElMessage.success('Updated successfully')
+      ElMessage.success('更新成功')
     } else {
       await createBrand(form)
-      ElMessage.success('Created successfully')
+      ElMessage.success('创建成功')
     }
     dialogVisible.value = false
     getList()
@@ -182,11 +182,11 @@ async function handleSubmit() {
 
 async function handleDelete(id) {
   try {
-    await ElMessageBox.confirm('Are you sure you want to delete this brand?', 'Confirm', {
-      type: 'warning', confirmButtonText: 'Yes', cancelButtonText: 'Cancel'
+    await ElMessageBox.confirm('确定要删除该品牌吗？', '提示', {
+      type: 'warning', confirmButtonText: '确定', cancelButtonText: '取消'
     })
     await deleteBrand(id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     getList()
   } catch {
     // cancelled

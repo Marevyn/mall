@@ -17,13 +17,13 @@ export function updateRole(id, data) {
 }
 
 export function deleteRole(id) {
-  return request.post(`/role/delete/${id}`)
+  return request.post('/role/delete', null, { params: { ids: [id] } })
 }
 
 export function getRoleMenus(roleId) {
-  return request.get(`/role/menu/${roleId}`)
+  return request.get(`/role/listMenu/${roleId}`)
 }
 
 export function allocMenus(data) {
-  return request.post('/role/menu/alloc', data)
+  return request.post('/role/allocMenu', data)
 }

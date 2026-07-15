@@ -2,7 +2,7 @@ import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
 const request = axios.create({
-  baseURL: 'http://localhost:8085',
+  baseURL: '/portal-api',
   timeout: 15000,
 })
 

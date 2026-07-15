@@ -2,35 +2,35 @@
   <div class="category-page">
     <el-card>
       <div class="table-header">
-        <span class="table-title">Category Management</span>
-        <el-button type="primary" @click="openDialog(null)">+ Add Category</el-button>
+        <span class="table-title">商品分类</span>
+        <el-button type="primary" @click="openDialog(null)">+ 添加分类</el-button>
       </div>
       <el-table :data="categoryTree" border stripe row-key="id" default-expand-all v-loading="loading"
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="Category Name" />
-        <el-table-column prop="productCount" label="Product Count" width="120" />
-        <el-table-column prop="productUnit" label="Unit" width="80" />
-        <el-table-column prop="sort" label="Sort" width="80" />
-        <el-table-column prop="showStatus" label="Show" width="80">
+        <el-table-column prop="name" label="分类名称" />
+        <el-table-column prop="productCount" label="商品数量" width="120" />
+        <el-table-column prop="productUnit" label="单位" width="80" />
+        <el-table-column prop="sort" label="排序" width="80" />
+        <el-table-column prop="showStatus" label="显示" width="80">
           <template #default="{ row }">
             <el-tag :type="row.showStatus === 1 ? 'success' : 'danger'">
-              {{ row.showStatus === 1 ? 'Show' : 'Hide' }}
+              {{ row.showStatus === 1 ? '显示' : '隐藏' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="navStatus" label="Nav" width="80">
+        <el-table-column prop="navStatus" label="导航" width="80">
           <template #default="{ row }">
             <el-tag :type="row.navStatus === 1 ? 'success' : 'info'">
-              {{ row.navStatus === 1 ? 'Yes' : 'No' }}
+              {{ row.navStatus === 1 ? '是' : '否' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="Actions" width="250" fixed="right">
+        <el-table-column label="操作" width="250" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" type="primary" link @click="openDialog(row)">Edit</el-button>
-            <el-button size="small" type="success" link @click="openDialog(null, row.id)">Add Child</el-button>
-            <el-button size="small" type="danger" link @click="handleDelete(row.id)">Delete</el-button>
+            <el-button size="small" type="primary" link @click="openDialog(row)">编辑</el-button>
+            <el-button size="small" type="success" link @click="openDialog(null, row.id)">添加子级</el-button>
+            <el-button size="small" type="danger" link @click="handleDelete(row.id)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -38,36 +38,36 @@
 
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="Parent Category" prop="parentId">
+        <el-form-item label="父级分类" prop="parentId">
           <el-tree-select
             v-model="form.parentId"
             :data="categoryOptions"
             :props="{ label: 'name', value: 'id', children: 'children' }"
-            placeholder="Select parent category (optional)"
+            placeholder="请选择父级分类（可选）"
             clearable
             check-strictly
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="Category Name" prop="name">
+        <el-form-item label="分类名称" prop="name">
           <el-input v-model="form.name" />
         </el-form-item>
-        <el-form-item label="Product Unit" prop="productUnit">
-          <el-input v-model="form.productUnit" placeholder="e.g. piece, box" />
+        <el-form-item label="商品单位" prop="productUnit">
+          <el-input v-model="form.productUnit" placeholder="例如：件、箱" />
         </el-form-item>
-        <el-form-item label="Sort" prop="sort">
+        <el-form-item label="排序" prop="sort">
           <el-input-number v-model="form.sort" :min="0" />
         </el-form-item>
-        <el-form-item label="Show Status" prop="showStatus">
+        <el-form-item label="显示状态" prop="showStatus">
           <el-switch v-model="form.showStatus" :active-value="1" :inactive-value="0" />
         </el-form-item>
-        <el-form-item label="Nav Status" prop="navStatus">
+        <el-form-item label="导航状态" prop="navStatus">
           <el-switch v-model="form.navStatus" :active-value="1" :inactive-value="0" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">Cancel</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">Confirm</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -75,7 +75,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
-import { getCategoryList, createCategory, updateCategory, deleteCategory } from '@/api/category'
+import { getCategoryWithChildren, createCategory, updateCategory, deleteCategory } from '@/api/category'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const loading = ref(false)
@@ -97,19 +97,19 @@ const form = reactive({
 })
 
 const rules = {
-  name: [{ required: true, message: 'Please enter category name', trigger: 'blur' }]
+  name: [{ required: true, message: '请输入分类名称', trigger: 'blur' }]
 }
 
 const dialogTitle = computed(() => {
-  if (isEdit.value) return 'Edit Category'
-  return form.parentId ? 'Add Child Category' : 'Add Category'
+  if (isEdit.value) return '编辑分类'
+  return form.parentId ? '添加子分类' : '添加分类'
 })
 
 async function getTree() {
   loading.value = true
   try {
-    const res = await getCategoryList(0, { pageSize: 100 })
-    categoryTree.value = res.data.list || res.data.records || []
+    const res = await getCategoryWithChildren()
+    categoryTree.value = res.data || []
     buildOptions(categoryTree.value)
   } catch {
     categoryTree.value = []
@@ -119,7 +119,7 @@ async function getTree() {
 }
 
 function buildOptions(nodes) {
-  categoryOptions.value = [{ id: 0, name: 'Root', children: flattenTree(nodes) }]
+  categoryOptions.value = [{ id: 0, name: '根分类', children: flattenTree(nodes) }]
 }
 
 function flattenTree(nodes) {
@@ -157,10 +157,10 @@ async function handleSubmit() {
   try {
     if (isEdit.value) {
       await updateCategory(editId.value, form)
-      ElMessage.success('Updated successfully')
+      ElMessage.success('更新成功')
     } else {
       await createCategory(form)
-      ElMessage.success('Created successfully')
+      ElMessage.success('创建成功')
     }
     dialogVisible.value = false
     getTree()
@@ -173,11 +173,11 @@ async function handleSubmit() {
 
 async function handleDelete(id) {
   try {
-    await ElMessageBox.confirm('Are you sure you want to delete this category?', 'Confirm', {
-      type: 'warning', confirmButtonText: 'Yes', cancelButtonText: 'Cancel'
+    await ElMessageBox.confirm('确定要删除该分类吗？', '提示', {
+      type: 'warning', confirmButtonText: '确定', cancelButtonText: '取消'
     })
     await deleteCategory(id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     getTree()
   } catch {
     // cancelled

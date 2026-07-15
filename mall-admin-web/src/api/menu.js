@@ -5,7 +5,7 @@ export function getMenuList(parentId, params) {
 }
 
 export function getMenuTree() {
-  return request.get('/menu/tree')
+  return request.get('/menu/treeList')
 }
 
 export function createMenu(data) {

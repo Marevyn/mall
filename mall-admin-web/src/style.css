@@ -1,2 +1,5 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body, #app { height: 100%; }
+html, body, #app { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f0f2f5; color: #333; }
+.page-container { padding: 20px; background: #fff; border-radius: 8px; min-height: calc(100vh - 120px); }
+.page-header { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #f0f0f0; }
+.page-header h2 { font-size: 20px; font-weight: 600; color: #1a1a2e; }

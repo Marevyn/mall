@@ -83,19 +83,20 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
 }
 .login-card {
-  width: 400px;
+  width: 420px;
   padding: 40px;
   background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
 }
 .login-title {
   text-align: center;
-  margin-bottom: 30px;
-  color: #303133;
+  margin-bottom: 32px;
+  color: #1a1a2e;
   font-size: 24px;
+  font-weight: 600;
 }
 </style>

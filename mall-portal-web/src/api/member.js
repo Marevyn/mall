@@ -4,7 +4,7 @@ export function login(data) {
   return request({
     url: '/sso/login',
     method: 'post',
-    data,
+    params: { username: data.username, password: data.password },
   })
 }
 
@@ -12,13 +12,13 @@ export function register(data) {
   return request({
     url: '/sso/register',
     method: 'post',
-    data,
+    params: { username: data.username, password: data.password, telephone: data.telephone, authCode: data.authCode },
   })
 }
 
 export function getMemberInfo() {
   return request({
-    url: '/member/info',
+    url: '/sso/info',
     method: 'get',
   })
 }

@@ -3,12 +3,12 @@
     <!-- Search Form -->
     <el-card class="search-card">
       <el-form :model="searchForm" inline>
-        <el-form-item label="Username">
-          <el-input v-model="searchForm.username" placeholder="Search username" clearable />
+        <el-form-item label="用户名">
+          <el-input v-model="searchForm.username" placeholder="搜索用户名" clearable />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch">Search</el-button>
-          <el-button @click="resetSearch">Reset</el-button>
+          <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -16,25 +16,25 @@
     <!-- Table -->
     <el-card class="table-card">
       <div class="table-header">
-        <span class="table-title">Admin Users</span>
-        <el-button type="primary" @click="openDialog(null)">+ Add Admin</el-button>
+        <span class="table-title">管理员管理</span>
+        <el-button type="primary" @click="openDialog(null)">+ 添加管理员</el-button>
       </div>
       <el-table :data="list" border stripe v-loading="loading">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="username" label="Username" />
-        <el-table-column prop="email" label="Email" />
-        <el-table-column prop="nickName" label="Nickname" />
-        <el-table-column prop="status" label="Status" width="100">
+        <el-table-column prop="username" label="用户名" />
+        <el-table-column prop="email" label="邮箱" />
+        <el-table-column prop="nickName" label="昵称" />
+        <el-table-column prop="status" label="状态" width="100">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">
-              {{ row.status === 1 ? 'Active' : 'Disabled' }}
+              {{ row.status === 1 ? '启用' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="Actions" width="200" fixed="right">
+        <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" type="primary" link @click="openDialog(row)">Edit</el-button>
-            <el-button size="small" type="danger" link @click="handleDelete(row.id)">Delete</el-button>
+            <el-button size="small" type="primary" link @click="openDialog(row)">编辑</el-button>
+            <el-button size="small" type="danger" link @click="handleDelete(row.id)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -54,25 +54,25 @@
     <!-- Create/Edit Dialog -->
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="Username" prop="username">
+        <el-form-item label="用户名" prop="username">
           <el-input v-model="form.username" />
         </el-form-item>
-        <el-form-item label="Password" prop="password" v-if="!isEdit">
+        <el-form-item label="密码" prop="password" v-if="!isEdit">
           <el-input v-model="form.password" type="password" show-password />
         </el-form-item>
-        <el-form-item label="Email" prop="email">
+        <el-form-item label="邮箱" prop="email">
           <el-input v-model="form.email" />
         </el-form-item>
-        <el-form-item label="Nickname" prop="nickName">
+        <el-form-item label="昵称" prop="nickName">
           <el-input v-model="form.nickName" />
         </el-form-item>
-        <el-form-item label="Status" prop="status">
+        <el-form-item label="状态" prop="status">
           <el-switch v-model="form.status" :active-value="1" :inactive-value="0" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">Cancel</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">Confirm</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -107,10 +107,10 @@ const form = reactive({
 })
 
 const rules = {
-  username: [{ required: true, message: 'Please enter username', trigger: 'blur' }]
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }]
 }
 
-const dialogTitle = computed(() => isEdit.value ? 'Edit Admin' : 'Add Admin')
+const dialogTitle = computed(() => isEdit.value ? '编辑管理员' : '添加管理员')
 
 async function getList() {
   loading.value = true
@@ -161,10 +161,10 @@ async function handleSubmit() {
   try {
     if (isEdit.value) {
       await updateAdmin(editId.value, form)
-      ElMessage.success('Updated successfully')
+      ElMessage.success('更新成功')
     } else {
       await createAdmin(form)
-      ElMessage.success('Created successfully')
+      ElMessage.success('创建成功')
     }
     dialogVisible.value = false
     getList()
@@ -177,11 +177,11 @@ async function handleSubmit() {
 
 async function handleDelete(id) {
   try {
-    await ElMessageBox.confirm('Are you sure you want to delete this admin?', 'Confirm', {
-      type: 'warning', confirmButtonText: 'Yes', cancelButtonText: 'Cancel'
+    await ElMessageBox.confirm('确定要删除该管理员吗？', '提示', {
+      type: 'warning', confirmButtonText: '确定', cancelButtonText: '取消'
     })
     await deleteAdmin(id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     getList()
   } catch {
     // cancelled or error

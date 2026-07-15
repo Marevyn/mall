@@ -2,38 +2,38 @@
   <div class="role-page">
     <el-card class="search-card">
       <el-form :model="searchForm" inline>
-        <el-form-item label="Role Name">
-          <el-input v-model="searchForm.keyword" placeholder="Search role name" clearable />
+        <el-form-item label="角色名称">
+          <el-input v-model="searchForm.keyword" placeholder="搜索角色名称" clearable />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch">Search</el-button>
-          <el-button @click="resetSearch">Reset</el-button>
+          <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
     <el-card class="table-card">
       <div class="table-header">
-        <span class="table-title">Role Management</span>
-        <el-button type="primary" @click="openDialog(null)">+ Add Role</el-button>
+        <span class="table-title">角色管理</span>
+        <el-button type="primary" @click="openDialog(null)">+ 添加角色</el-button>
       </div>
       <el-table :data="list" border stripe v-loading="loading">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="Role Name" />
-        <el-table-column prop="description" label="Description" />
-        <el-table-column prop="status" label="Status" width="100">
+        <el-table-column prop="name" label="角色名称" />
+        <el-table-column prop="description" label="描述" />
+        <el-table-column prop="status" label="状态" width="100">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">
-              {{ row.status === 1 ? 'Active' : 'Disabled' }}
+              {{ row.status === 1 ? '启用' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="sort" label="Sort" width="80" />
-        <el-table-column label="Actions" width="250" fixed="right">
+        <el-table-column prop="sort" label="排序" width="80" />
+        <el-table-column label="操作" width="250" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" type="primary" link @click="openDialog(row)">Edit</el-button>
-            <el-button size="small" type="warning" link @click="openMenuDialog(row)">Menus</el-button>
-            <el-button size="small" type="danger" link @click="handleDelete(row.id)">Delete</el-button>
+            <el-button size="small" type="primary" link @click="openDialog(row)">编辑</el-button>
+            <el-button size="small" type="warning" link @click="openMenuDialog(row)">菜单权限</el-button>
+            <el-button size="small" type="danger" link @click="handleDelete(row.id)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -53,27 +53,27 @@
     <!-- Create/Edit Dialog -->
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="Role Name" prop="name">
+        <el-form-item label="角色名称" prop="name">
           <el-input v-model="form.name" />
         </el-form-item>
-        <el-form-item label="Description" prop="description">
+        <el-form-item label="描述" prop="description">
           <el-input v-model="form.description" type="textarea" :rows="3" />
         </el-form-item>
-        <el-form-item label="Sort" prop="sort">
+        <el-form-item label="排序" prop="sort">
           <el-input-number v-model="form.sort" :min="0" />
         </el-form-item>
-        <el-form-item label="Status" prop="status">
+        <el-form-item label="状态" prop="status">
           <el-switch v-model="form.status" :active-value="1" :inactive-value="0" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">Cancel</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">Confirm</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
 
     <!-- Menu Assignment Dialog -->
-    <el-dialog v-model="menuDialogVisible" title="Assign Menus" width="400px">
+    <el-dialog v-model="menuDialogVisible" title="分配菜单" width="400px">
       <el-tree
         ref="menuTreeRef"
         :data="menuTreeData"
@@ -83,8 +83,8 @@
         :props="{ label: 'name', children: 'children' }"
       />
       <template #footer>
-        <el-button @click="menuDialogVisible = false">Cancel</el-button>
-        <el-button type="primary" @click="handleAssignMenus">Confirm</el-button>
+        <el-button @click="menuDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleAssignMenus">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -124,10 +124,10 @@ const form = reactive({
 })
 
 const rules = {
-  name: [{ required: true, message: 'Please enter role name', trigger: 'blur' }]
+  name: [{ required: true, message: '请输入角色名称', trigger: 'blur' }]
 }
 
-const dialogTitle = computed(() => isEdit.value ? 'Edit Role' : 'Add Role')
+const dialogTitle = computed(() => isEdit.value ? '编辑角色' : '添加角色')
 
 async function getList() {
   loading.value = true
@@ -178,10 +178,10 @@ async function handleSubmit() {
   try {
     if (isEdit.value) {
       await updateRole(editId.value, form)
-      ElMessage.success('Updated successfully')
+      ElMessage.success('更新成功')
     } else {
       await createRole(form)
-      ElMessage.success('Created successfully')
+      ElMessage.success('创建成功')
     }
     dialogVisible.value = false
     getList()
@@ -194,11 +194,11 @@ async function handleSubmit() {
 
 async function handleDelete(id) {
   try {
-    await ElMessageBox.confirm('Are you sure?', 'Confirm', {
-      type: 'warning', confirmButtonText: 'Yes', cancelButtonText: 'Cancel'
+    await ElMessageBox.confirm('确定要删除该角色吗？', '提示', {
+      type: 'warning', confirmButtonText: '确定', cancelButtonText: '取消'
     })
     await deleteRole(id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success('删除成功')
     getList()
   } catch {
     // cancelled
@@ -229,7 +229,7 @@ async function handleAssignMenus() {
   const halfCheckedIds = menuTreeRef.value.getHalfCheckedKeys()
   try {
     await allocMenus({ roleId: currentRoleId.value, menuIds: [...checkedIds, ...halfCheckedIds] })
-    ElMessage.success('Menus assigned successfully')
+    ElMessage.success('菜单分配成功')
     menuDialogVisible.value = false
   } catch {
     // handled

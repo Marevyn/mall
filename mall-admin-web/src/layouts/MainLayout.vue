@@ -5,11 +5,11 @@
       <el-menu
         :default-active="activeMenu"
         :router="true"
-        background-color="#304156"
-        text-color="#bfcbd9"
+        background-color="#1e1f2c"
+        text-color="#fff"
         active-text-color="#409EFF"
       >
-        <template v-for="menu in menus" :key="menu.id">
+        <template v-for="menu in menuTree" :key="menu.id">
           <el-menu-item v-if="!menu.children || menu.children.length === 0" :index="menu.path">
             <el-icon><component :is="menuIcon(menu.icon)" /></el-icon>
             <span>{{ menu.name }}</span>
@@ -58,7 +58,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessageBox } from 'element-plus'
@@ -68,12 +68,62 @@ const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 
-const menus = computed(() => userStore.menus || [])
+const flatMenus = computed(() => userStore.menus || [])
 const userName = computed(() => userStore.name || 'Admin')
 
 const activeMenu = computed(() => route.path)
 
 const currentTitle = computed(() => route.meta?.title || '')
+
+// Route path mapping from menu name to route path
+const routeMap = {
+  'pms': '/pms/brand',
+  'product': '/pms/product',
+  'addProduct': '/pms/product',
+  'productCate': '/pms/category',
+  'productAttr': '/pms/attribute',
+  'brand': '/pms/brand',
+  'oms': '/oms/order',
+  'order': '/oms/order',
+  'orderSetting': '/oms/order',
+  'returnApply': '/oms/order',
+  'returnReason': '/oms/order',
+  'ums': '/ums/admin',
+  'admin': '/ums/admin',
+  'role': '/ums/role',
+  'menu': '/ums/menu',
+  'member': '/ums/member',
+  'resource': '/ums/admin',
+}
+
+function buildMenuTree(menus) {
+  const map = {}
+  const tree = []
+  menus.forEach(m => { map[m.id] = { ...m, children: [] } })
+  menus.forEach(m => {
+    if (m.parentId === 0) tree.push(map[m.id])
+    else if (map[m.parentId]) map[m.parentId].children.push(map[m.id])
+  })
+  return tree
+}
+
+function mapItemPath(item) {
+  const mapped = { ...item }
+  if (routeMap[mapped.name]) {
+    mapped.path = routeMap[mapped.name]
+  } else if (!mapped.path) {
+    mapped.path = '/' + mapped.name
+  }
+  if (mapped.children && mapped.children.length > 0) {
+    mapped.children = mapped.children.map(mapItemPath)
+  }
+  return mapped
+}
+
+const menuTree = computed(() => {
+  const tree = buildMenuTree(flatMenus.value)
+  return tree.map(mapItemPath)
+})
 
 function menuIcon(iconName) {
   if (!iconName) return 'Menu'
@@ -107,7 +157,7 @@ async function handleCommand(command) {
 
 <style scoped>
 .aside {
-  background-color: #304156;
+  background-color: #1e1f2c;
   overflow-y: auto;
   overflow-x: hidden;
 }
@@ -119,15 +169,16 @@ async function handleCommand(command) {
   font-size: 18px;
   font-weight: bold;
   letter-spacing: 2px;
-  background-color: #2b3a4a;
+  background-color: #181926;
 }
 .header {
   background-color: #fff;
-  border-bottom: 1px solid #e6e6e6;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
+  z-index: 10;
 }
 .header-left {
   flex: 1;

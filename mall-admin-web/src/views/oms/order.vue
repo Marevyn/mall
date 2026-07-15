@@ -2,50 +2,50 @@
   <div class="order-page">
     <el-card class="search-card">
       <el-form :model="searchForm" inline>
-        <el-form-item label="Order No">
-          <el-input v-model="searchForm.orderSn" placeholder="Search order no" clearable />
+        <el-form-item label="订单号">
+          <el-input v-model="searchForm.orderSn" placeholder="搜索订单号" clearable />
         </el-form-item>
-        <el-form-item label="Status">
-          <el-select v-model="searchForm.status" placeholder="All" clearable style="width: 140px">
-            <el-option label="Pending Payment" :value="0" />
-            <el-option label="Pending Delivery" :value="1" />
-            <el-option label="Delivered" :value="2" />
-            <el-option label="Completed" :value="3" />
-            <el-option label="Closed" :value="4" />
+        <el-form-item label="状态">
+          <el-select v-model="searchForm.status" placeholder="全部" clearable style="width: 140px">
+            <el-option label="待付款" :value="0" />
+            <el-option label="待发货" :value="1" />
+            <el-option label="已发货" :value="2" />
+            <el-option label="已完成" :value="3" />
+            <el-option label="已关闭" :value="4" />
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch">Search</el-button>
-          <el-button @click="resetSearch">Reset</el-button>
+          <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
     <el-card class="table-card">
       <div class="table-header">
-        <span class="table-title">Order Management</span>
+        <span class="table-title">订单管理</span>
       </div>
       <el-table :data="list" border stripe v-loading="loading">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="orderSn" label="Order No" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="memberUsername" label="Member" width="120" />
-        <el-table-column prop="totalAmount" label="Total Amount" width="120">
-          <template #default="{ row }">${{ row.totalAmount }}</template>
+        <el-table-column prop="orderSn" label="订单号" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="memberUsername" label="用户" width="120" />
+        <el-table-column prop="totalAmount" label="金额" width="120">
+          <template #default="{ row }">¥{{ row.totalAmount }}</template>
         </el-table-column>
-        <el-table-column prop="payAmount" label="Paid" width="100">
-          <template #default="{ row }">${{ row.payAmount }}</template>
+        <el-table-column prop="payAmount" label="已付" width="100">
+          <template #default="{ row }">¥{{ row.payAmount }}</template>
         </el-table-column>
-        <el-table-column prop="status" label="Status" width="120">
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="statusType(row.status)">{{ statusLabel(row.status) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="Created" width="160" />
-        <el-table-column label="Actions" width="280" fixed="right">
+        <el-table-column prop="createTime" label="时间" width="160" />
+        <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" type="primary" link @click="openDetail(row)">Detail</el-button>
-            <el-button size="small" type="success" link @click="handleDelivery(row)" :disabled="row.status !== 1">Delivery</el-button>
-            <el-button size="small" type="danger" link @click="handleClose(row)" :disabled="row.status === 4 || row.status === 3">Close</el-button>
+            <el-button size="small" type="primary" link @click="openDetail(row)">详情</el-button>
+            <el-button size="small" type="success" link @click="handleDelivery(row)" :disabled="row.status !== 1">发货</el-button>
+            <el-button size="small" type="danger" link @click="handleClose(row)" :disabled="row.status === 4 || row.status === 3">关闭</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -63,49 +63,49 @@
     </el-card>
 
     <!-- Order Detail Dialog -->
-    <el-dialog v-model="detailVisible" title="Order Detail" width="700px">
+    <el-dialog v-model="detailVisible" title="订单详情" width="700px">
       <template v-if="detailData">
         <el-descriptions :column="2" border>
-          <el-descriptions-item label="Order No" :span="2">{{ detailData.orderSn }}</el-descriptions-item>
-          <el-descriptions-item label="Member">{{ detailData.memberUsername }}</el-descriptions-item>
-          <el-descriptions-item label="Status">{{ statusLabel(detailData.status) }}</el-descriptions-item>
-          <el-descriptions-item label="Total Amount">${{ detailData.totalAmount }}</el-descriptions-item>
-          <el-descriptions-item label="Paid">${{ detailData.payAmount }}</el-descriptions-item>
-          <el-descriptions-item label="Freight">${{ detailData.freightAmount || 0 }}</el-descriptions-item>
-          <el-descriptions-item label="Payment Method">{{ detailData.payType === 0 ? 'Online' : 'Offline' }}</el-descriptions-item>
-          <el-descriptions-item label="Created">{{ detailData.createTime }}</el-descriptions-item>
+          <el-descriptions-item label="订单号" :span="2">{{ detailData.orderSn }}</el-descriptions-item>
+          <el-descriptions-item label="用户">{{ detailData.memberUsername }}</el-descriptions-item>
+          <el-descriptions-item label="状态">{{ statusLabel(detailData.status) }}</el-descriptions-item>
+          <el-descriptions-item label="金额">¥{{ detailData.totalAmount }}</el-descriptions-item>
+          <el-descriptions-item label="已付">¥{{ detailData.payAmount }}</el-descriptions-item>
+          <el-descriptions-item label="运费">¥{{ detailData.freightAmount || 0 }}</el-descriptions-item>
+          <el-descriptions-item label="支付方式">{{ detailData.payType === 0 ? '在线支付' : '线下支付' }}</el-descriptions-item>
+          <el-descriptions-item label="创建时间">{{ detailData.createTime }}</el-descriptions-item>
         </el-descriptions>
         <el-divider />
-        <h4>Order Items</h4>
+        <h4>订单商品</h4>
         <el-table :data="detailData.orderItemList || []" border size="small">
-          <el-table-column prop="productName" label="Product" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="productQuantity" label="Qty" width="80" />
-          <el-table-column prop="productPrice" label="Price" width="100">
-            <template #default="{ row }">${{ row.productPrice }}</template>
+          <el-table-column prop="productName" label="商品" min-width="150" show-overflow-tooltip />
+          <el-table-column prop="productQuantity" label="数量" width="80" />
+          <el-table-column prop="productPrice" label="价格" width="100">
+            <template #default="{ row }">¥{{ row.productPrice }}</template>
           </el-table-column>
-          <el-table-column prop="productSubTotal" label="Subtotal" width="100">
-            <template #default="{ row }">${{ row.productSubTotal }}</template>
+          <el-table-column prop="productSubTotal" label="小计" width="100">
+            <template #default="{ row }">¥{{ row.productSubTotal }}</template>
           </el-table-column>
         </el-table>
       </template>
       <template #footer>
-        <el-button @click="detailVisible = false">Close</el-button>
+        <el-button @click="detailVisible = false">关闭</el-button>
       </template>
     </el-dialog>
 
     <!-- Delivery Dialog -->
-    <el-dialog v-model="deliveryVisible" title="Delivery" width="500px">
+    <el-dialog v-model="deliveryVisible" title="发货" width="500px">
       <el-form ref="deliveryFormRef" :model="deliveryForm" label-width="100px">
-        <el-form-item label="Delivery Company" prop="deliveryCompany" :rules="[{ required: true, message: 'Please enter delivery company', trigger: 'blur' }]">
+        <el-form-item label="配送公司" prop="deliveryCompany" :rules="[{ required: true, message: '请输入配送公司', trigger: 'blur' }]">
           <el-input v-model="deliveryForm.deliveryCompany" />
         </el-form-item>
-        <el-form-item label="Tracking No" prop="deliverySn" :rules="[{ required: true, message: 'Please enter tracking no', trigger: 'blur' }]">
+        <el-form-item label="物流单号" prop="deliverySn" :rules="[{ required: true, message: '请输入物流单号', trigger: 'blur' }]">
           <el-input v-model="deliveryForm.deliverySn" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="deliveryVisible = false">Cancel</el-button>
-        <el-button type="primary" @click="handleDeliveryConfirm">Confirm</el-button>
+        <el-button @click="deliveryVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleDeliveryConfirm">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -143,8 +143,8 @@ function statusType(status) {
 }
 
 function statusLabel(status) {
-  const map = { 0: 'Pending Payment', 1: 'Pending Delivery', 2: 'Delivered', 3: 'Completed', 4: 'Closed' }
-  return map[status] || 'Unknown'
+  const map = { 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已关闭' }
+  return map[status] || '未知'
 }
 
 async function getList() {
@@ -200,7 +200,7 @@ async function handleDeliveryConfirm() {
       deliveryCompany: deliveryForm.deliveryCompany,
       deliverySn: deliveryForm.deliverySn
     })
-    ElMessage.success('Delivery successful')
+    ElMessage.success('发货成功')
     deliveryVisible.value = false
     getList()
   } catch {
@@ -210,11 +210,11 @@ async function handleDeliveryConfirm() {
 
 async function handleClose(row) {
   try {
-    await ElMessageBox.confirm('Are you sure you want to close this order?', 'Confirm', {
-      type: 'warning', confirmButtonText: 'Yes', cancelButtonText: 'Cancel'
+    await ElMessageBox.confirm('确定要关闭该订单吗？', '提示', {
+      type: 'warning', confirmButtonText: '确定', cancelButtonText: '取消'
     })
     await closeOrder([row.id])
-    ElMessage.success('Order closed')
+    ElMessage.success('订单已关闭')
     getList()
   } catch {
     // cancelled
